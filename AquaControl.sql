@@ -30,7 +30,7 @@ PRIMARY KEY(idDevice,idUser)
 
 CREATE TABLE Tanks(
 id INT CHECK(id>0),
-idDevice VARCHAR(25) FOREIGN KEY REFERENCES Devices(idDevice) ON DELETE CASCADE,
+idDevice VARCHAR(25),
 height DECIMAL(4,1) NOT NULL CHECK(height>=15 and height<=800)
 PRIMARY KEY(id,idDevice)
 )
@@ -45,8 +45,8 @@ humidityMax INT NOT NULL CHECK(humidityMax >=0 and humidityMax <=100)
 
 CREATE TABLE Plantations(
 id INT CHECK(id>0),
-idDevice VARCHAR(25) FOREIGN KEY REFERENCES Devices(idDevice) ON DELETE CASCADE,
-type VARCHAR(30) NOT NULL FOREIGN KEY REFERENCES CropsTypes(name) ON DELETE CASCADE,
+idDevice VARCHAR(25) FOREIGN KEY REFERENCES Devices(idDevice),
+type VARCHAR(30) NOT NULL FOREIGN KEY REFERENCES CropsTypes(name),
 humidityMin INT NOT NULL CHECK(humidityMin>=0 and humidityMin  <=100),
 humidityMax INT NOT NULL CHECK(humidityMax >=0 and humidityMax <=100),
 amountPlants INT NOT NULL CHECK(amountPlants>0),
@@ -89,7 +89,7 @@ humidityAfter INT CHECK(humidityAfter>=0 and humidityAfter<=100),
 idTank INT NOT NULL,
 idPlantation INT NOT NULL,
 idDevice VARCHAR(25) NOT NULL,
-FOREIGN KEY (idTank,idDevice) REFERENCES Tanks(id,idDevice) ON DELETE CASCADE,
+FOREIGN KEY (idTank,idDevice) REFERENCES Tanks(id,idDevice),
 FOREIGN KEY (idPlantation,idDevice) REFERENCES Plantations(id,idDevice)
 )
 
@@ -427,13 +427,17 @@ RAISERROR('Tanque no encontrado',16,1)
 RETURN
 END 
 
+BEGIN TRY 
+DELETE FROM WaterPlantationLogs where idTank=@id and idDevice=@idDevice
 DELETE FROM Tanks where id=@id and idDevice=@idDevice
-
+END TRY
+BEGIN CATCH
 IF (@@ERROR<>0)
 BEGIN
 RAISERROR('Error inesperado al eliminar tanque de agua',16,1)
 RETURN
 END 
+END CATCH
 
 END
 
@@ -593,13 +597,17 @@ RAISERROR('Planta no encontrada',16,1)
 RETURN
 END 
 
+BEGIN TRY
+DELETE from WaterPlantationLogs where idPlantation=@id and idDevice=@idDevice
 DELETE from Plantations where id=@id and idDevice=@idDevice
-
+END TRY
+BEGIN CATCH
 IF (@@ERROR<>0)
 BEGIN
 RAISERROR('Error inesperado al eliminar planta',16,1)
 RETURN
 END 
+END CATCH
 
 END
 
@@ -1140,7 +1148,6 @@ UPDATE Tanks set height=(select height from inserted) where id=(select id from d
 END
 
 GO
-
 
 ------------------------------------------------------- CropsTypes-----------------------------------------------------------------
 

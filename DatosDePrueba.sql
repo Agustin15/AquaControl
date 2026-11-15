@@ -60,10 +60,10 @@ EXEC AddDevice 'ESP32-00001','Hogar'
 EXEC AddUserDevice 1,'ESP32-00001','Operador'
 
 --------------------------------------------------Tanks---------------------------------------------------------- 
-EXEC AddTank 1,1,30
+EXEC AddTank 1,'ESP32-00001',30
 --------------------------------------------------Plants---------------------------------------------------------- 
 
-EXEC AddPlantation 1,1,'Sandia',45,70,0,6,null
+EXEC AddPlantation 1,'ESP32-00001','Sandia',45,70,0,6,null
 --------------------------------------------------simulation day---------------------------------------------------------- 
 
 EXEC AddHumidityPlantLog @percentege = 70,@weatherData='{
@@ -101,7 +101,6 @@ EXEC AddHumidityPlantLog @percentege = 44,@weatherData='{
 EXEC AddWaterPlantationLog @type='Automatico',@levelTankBefore=100,@humidityBefore=44, @idTank=1, @idPlantation=1,@idDevice='ESP32-00001';
 EXEC UpdateWaterPlantationLogFinished @id=1, @state='Completado',@levelTankAfter=90, @humidityAfter=70;
 
-select * from WaterPlantationLogs
 EXEC AddWaterTankLog @percentege = 90, @idTank = 1,@idDevice= 'ESP32-00001';
 
 EXEC AddHumidityPlantLog @percentege = 67,@weatherData='{
