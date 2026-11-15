@@ -2,6 +2,7 @@
 using DAL;
 using Entities;
 using Logic;
+using Api.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -17,24 +18,25 @@ namespace Api.Controllers
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
         [HttpPost]
         [Route("api/humidityPlantationLog")]
-        public async Task<ActionResult> Add([FromBody] HumidityPlantationLog humidityPlantationLog)
+        public async Task<ActionResult> Add([FromBody] HumidityPlantationLogDto humidityPlantationLogDto)
         {
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != humidityPlantationLog.Plantation.Device.Id)
+                List<Plantation> plantations = await new Lplantation().GetAllPlantationsByDevice(idDevice);
+
+                Plantation plantationFound = plantations.Find(p => p.Id == humidityPlantationLogDto.idPlantation);
+
+                if (plantationFound == null)
+                    return StatusCode(404, new { message = "No se encontró la plantación especificada" });
+
+                if (idDevice != plantationFound.Device.Id)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el monitoreo de humedad" });
 
-                Device device = await new Ldevice().GetDeviceById(humidityPlantationLog.Plantation.Device.Id);
-                humidityPlantationLog.Plantation.Device = device;
-
-                ModelState.Clear();
-
-                if (TryValidateModel(humidityPlantationLog) == false)
-                    return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
-
+                HumidityPlantationLog humidityPlantationLog = new
+                    HumidityPlantationLog(humidityPlantationLogDto.id, humidityPlantationLogDto.percentege, plantationFound, humidityPlantationLogDto.weatherData,null);
 
                 await new LhumidityPlantationLog().Add(humidityPlantationLog);
                 return StatusCode(201, true);

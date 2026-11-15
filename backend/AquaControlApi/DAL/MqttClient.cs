@@ -74,7 +74,7 @@ namespace DAL
             }
         }
 
-        public async Task<Boolean> PublishMessage(string topic, object payload)
+        public async Task<Boolean> PublishMessage(string topic, object payload, bool retainFlag)
         {
             try
             {
@@ -84,7 +84,7 @@ namespace DAL
                     .WithTopic(topic)
                     .WithPayload(JsonSerializer.Serialize(payload))
                     .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.ExactlyOnce)
-                    .WithRetainFlag(true).Build();
+                    .WithRetainFlag(retainFlag).Build();
 
                 var result = await mqttClient.PublishAsync(applicationMessage, CancellationToken.None);
 

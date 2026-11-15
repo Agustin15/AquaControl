@@ -42,7 +42,7 @@ namespace DAL
 
                 string topic = "device/" + tank.Device.Id + "/tank";
 
-                await MqttClient.Instance.PublishMessage(topic, JsonConvert.SerializeObject(new { idTank = tank.Id, height = tank.Height, idDevice = tank.Device.Id, option = "Add" }));
+                await MqttClient.Instance.PublishMessage(topic, new { idTank = tank.Id, height = tank.Height, option = "add" }, false);
 
                 await transaction.CommitAsync();
 
@@ -85,7 +85,7 @@ namespace DAL
 
                 string topic = "device/" + tank.Device.Id + "/tank";
 
-                await MqttClient.Instance.PublishMessage(topic, JsonConvert.SerializeObject(new { idTank = tank.Id, height = tank.Height, idDevice = tank.Device.Id, option = "Update" }));
+                await MqttClient.Instance.PublishMessage(topic, new { idTank = tank.Id, height = tank.Height, option = "update" }, false);
 
                 await transaction.CommitAsync();
             }
@@ -124,7 +124,7 @@ namespace DAL
 
                 string topic = "device/" + tank.Device.Id + "/tank";
 
-                await MqttClient.Instance.PublishMessage(topic, JsonConvert.SerializeObject(new { idTank = tank.Id, option = "Delete" }));
+                await MqttClient.Instance.PublishMessage(topic, new { idTank = tank.Id, option = "delete" }, false);
 
                 await transaction.CommitAsync();
             }

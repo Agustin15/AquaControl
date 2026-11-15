@@ -1,4 +1,5 @@
 ﻿using Api.Filters;
+using Api.Model;
 using DAL;
 using Entities;
 using Logic;
@@ -15,23 +16,28 @@ namespace Api.Controllers
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
         [HttpPost]
         [Route("api/waterTankLog/")]
-        public async Task<ActionResult> Add([FromBody] WaterTankLog waterTankLog)
+        public async Task<ActionResult> Add([FromBody] WaterTankLogDto waterTankLogDto)
         {
             try
             {
 
+                WaterPlantationLog waterPlantationLogFound = null;
+
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != waterTankLog.Tank.Device.Id)
+                List<Tank> tanks = await new Ltank().GetAllTanksByDevice(idDevice);
+
+                Tank tankFound = tanks.Find(t => t.Id == waterTankLogDto.idTank);
+
+                if (tankFound == null)
+                    return StatusCode(404, new { message = "No se encontró el tanque especificado" });
+
+                if (idDevice != tankFound.Device.Id)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el monitoreo de nivel de agua del tanque" });
 
-                Device device = await new Ldevice().GetDeviceById(waterTankLog.Tank.Device.Id);
-                waterTankLog.Tank.Device = device;
+                Device device = await new Ldevice().GetDeviceById(tankFound.Device.Id);
 
-                ModelState.Clear();
-
-                if (TryValidateModel(waterTankLog) == false)
-                    return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
+                WaterTankLog waterTankLog = new WaterTankLog(waterTankLogDto.id, waterTankLogDto.percentege, tankFound, null, null);
 
                 await new LwaterTankLog().Add(waterTankLog);
 

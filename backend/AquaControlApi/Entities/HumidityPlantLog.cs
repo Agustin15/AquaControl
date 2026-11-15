@@ -50,7 +50,7 @@ namespace Entities
 
         public HumidityPlantationLog() { }
 
-        public HumidityPlantationLog(int id, double percentege, Plantation plantation, WeatherData weatherData, DateTime datetimeLog)
+        public HumidityPlantationLog(int id, double percentege, Plantation plantation, WeatherData weatherData, DateTime? datetimeLog)
         {
 
             Id = id;

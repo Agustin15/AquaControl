@@ -52,16 +52,13 @@ namespace DAL
                 string topic = "device/" + plantation.Device.Id + "/plantation";
 
                 await MqttClient.Instance.PublishMessage(topic,
-                     JsonConvert.SerializeObject(new
-                     {
-                         idPlantation = plantation.Id,
-                         cropType = plantation.CropType.Name,
-                         amountPlants = plantation.AmountPlants,
-                         indoor = plantation.Indoor,
-                         humidityMax = plantation.HumidityMax,
-                         humidityMin = plantation.HumidityMin,
-                         idDevice = plantation.Device.Id
-                     }));
+                    new
+                    {
+                        idPlantation = plantation.Id,
+                        indoor = plantation.Indoor,
+                        humidityMax = plantation.HumidityMax,
+                        humidityMin = plantation.HumidityMin,
+                    }, false);
 
                 await transaction.CommitAsync();
 
@@ -126,16 +123,14 @@ namespace DAL
                 string topic = "device/" + plantation.Device.Id + "/plantation";
 
                 await MqttClient.Instance.PublishMessage(topic,
-                   JsonConvert.SerializeObject(new
-                   {
-                       idPlantation = plantation.Id,
-                       cropType = plantation.CropType.Name,
-                       amountPlants = plantation.AmountPlants,
-                       indoor = plantation.Indoor,
-                       humidityMax = plantation.HumidityMax,
-                       humidityMin = plantation.HumidityMin,
-                       idDevice = plantation.Device.Id
-                   }));
+                new
+                {
+                    idPlantation = plantation.Id,
+                    indoor = plantation.Indoor,
+                    humidityMax = plantation.HumidityMax,
+                    humidityMin = plantation.HumidityMin,
+                    option = "update"
+                }, false);
 
                 await transaction.CommitAsync();
             }
@@ -172,11 +167,12 @@ namespace DAL
 
                 await command.ExecuteNonQueryAsync();
 
-                await CloudinaryClient.Instance.DeleteImage(plantation);
+                if (plantation.Image != null)
+                    await CloudinaryClient.Instance.DeleteImage(plantation);
 
                 string topic = "device/" + plantation.Device.Id + "/plantation";
-      
-                await MqttClient.Instance.PublishMessage(topic, JsonConvert.SerializeObject(new { idPlantation = plantation.Id }));
+
+                await MqttClient.Instance.PublishMessage(topic, new { idPlantation = plantation.Id, option = "delete" }, false);
 
                 await transaction.CommitAsync();
 

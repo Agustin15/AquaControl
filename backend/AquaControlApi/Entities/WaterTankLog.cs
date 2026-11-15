@@ -54,7 +54,7 @@ namespace Entities
 
         public WaterTankLog() { }
 
-        public WaterTankLog(int id, double percentege, Tank tank, WaterPlantationLog waterPlantationMostNearly, DateTime datetimeLog)
+        public WaterTankLog(int id, double percentege, Tank tank, WaterPlantationLog? waterPlantationMostNearly, DateTime? datetimeLog)
         {
 
             Id = id;
