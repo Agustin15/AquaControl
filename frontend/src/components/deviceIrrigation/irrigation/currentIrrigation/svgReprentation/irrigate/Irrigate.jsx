@@ -1,8 +1,11 @@
 import styles from "./Irrigate.module.css";
 import iconHumidityOptime from "../../../../../../assets/img/adviceHumidityOptime.png";
 import iconNoWater from "../../../../../../assets/img/adviceNoWater.png";
-import iconAdviceRainPlantation from "../../../../../../assets/img/adviceRainPlantation.png";
-import { alertErrorIrrigation } from "../../../../../alertSwal/alertSwal.js";
+import {
+  alertConfirm,
+  alertErrorIrrigation,
+  alertWarning,
+} from "../../../../../alertSwal/alertSwal.js";
 import { useWaterPlantation } from "../../../../../../contexts/WaterPlantationContext.jsx";
 import { useEffect } from "react";
 import { LastWaterPlantation } from "./LastWaterPlantation.jsx";
@@ -10,6 +13,7 @@ import { useMqtt } from "../../../../../../contexts/MqttContext.jsx";
 
 export const Irrigate = () => {
   const {
+    deviceConnection,
     currentLevelTank,
     currentHumidityPlantation,
     liveWeather,
@@ -22,8 +26,13 @@ export const Irrigate = () => {
   const { fetchGetLastWaterPlantation, lastWaterPlantation } =
     useWaterPlantation();
 
-  const handleStartIrrigation = () => {
-    if (currentHumidityPlantation >= plantationLiveSelected.humidityMax - 10)
+  const handleStartIrrigation = async () => {
+    if (deviceConnection != "online")
+      return alertWarning(
+        "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
+      );
+
+    if (currentHumidityPlantation >= plantationLiveSelected.humidityMax)
       return alertErrorIrrigation(
         "La plantacion ya esta en su nivel optimo de humedad",
         iconHumidityOptime,
@@ -39,17 +48,13 @@ export const Irrigate = () => {
       liveWeather &&
       liveWeather.precipitationChance >= 75 &&
       plantationLiveSelected.indoor == false
-    )
-      return alertErrorIrrigation(
-        "Hay alta probabilidad de lluvia, como su plantacion no esta bajo techo, no es necesario el riego",
-        iconAdviceRainPlantation,
+    ) {
+      const result = await alertConfirm(
+        "Hay alta probabilidad de lluvia y su plantacion no es techada.¿Desea realizar el riego?",
       );
-
-    sendStartWaterPlantation();
-  };
-
-  const handleStopIrrigation = () => {
-    sendStopWaterPlantation();
+      if (result.isConfirmed) sendStartWaterPlantation();
+      else return;
+    }
   };
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export const Irrigate = () => {
       <button
         onClick={() => {
           waterPlantationLiveInProgress
-            ? handleStopIrrigation()
+            ? sendStopWaterPlantation()
             : handleStartIrrigation();
         }}
         className={

@@ -5,6 +5,8 @@ import iconInfo from "../../../../../assets/img/info.png";
 import iconEdit from "../../../../../assets/img/edit.png";
 import { usePlantation } from "../../../../../contexts/plantationContext/PlantationContext";
 import { useFormPlantation } from "../../../../../contexts/plantationContext/FormPlantationContext";
+import { useMqtt } from "../../../../../contexts/MqttContext";
+import { alertWarning } from "../../../../alertSwal/alertSwal";
 
 export const List = () => {
   const {
@@ -15,6 +17,7 @@ export const List = () => {
     setSettingSensor,
   } = usePlantation();
   const { setValuesForm } = useFormPlantation();
+  const { deviceConnection } = useMqtt();
 
   return (
     <ul className={styles.plantations}>
@@ -35,7 +38,15 @@ export const List = () => {
             <span>Plantacion N°{plantation.id}</span>
             <span>Cultivo:{plantation.cropType.name}s</span>
             <div className={styles.options}>
-              <button onClick={() => setDeletePlantation(plantation)}>
+              <button
+                onClick={() => {
+                  if (deviceConnection != "online")
+                    return alertWarning(
+                      "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
+                    );
+                  else setDeletePlantation(plantation);
+                }}
+              >
                 <img className={styles.iconDelete} src={iconDelete}></img>
               </button>
               <button

@@ -54,7 +54,7 @@ export const alertWarning = (title) => {
   });
 };
 
-export const alertConfirmDelete = async (title) => {
+export const alertConfirm = async (title) => {
   const result = await Swal.fire({
     title: title,
     icon: "question",
@@ -64,7 +64,7 @@ export const alertConfirmDelete = async (title) => {
     denyButtonText: "Cancelar",
     customClass: {
       icon: "iconCustom",
-      popup: "popupAlertConfirmDelete",
+      popup: "popupAlertConfirm",
       confirmButton: "confirmButton",
       denyButton: "denyButton",
     },

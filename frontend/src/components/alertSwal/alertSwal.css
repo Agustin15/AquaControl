@@ -59,30 +59,30 @@
     background: rgb(230, 172, 57);
 }
 
-.popupAlertConfirmDelete {
+.popupAlertConfirm {
     width: 17rem;
 }
 
-.popupAlertConfirmDelete button {
+.popupAlertConfirm button {
     width: 7rem;
     height: 2rem;
     font-size: 12px;
 }
 
-.popupAlertConfirmDelete .swal2-icon-content,
+.popupAlertConfirm .swal2-icon-content,
 .popupAlertWarning .swal2-icon-content {
     font-size: 40px;
 }
 
-.popupAlertConfirmDelete .confirmButton {
+.popupAlertConfirm .confirmButton {
     background: red;
 }
 
-.popupAlertConfirmDelete .denyButton {
+.popupAlertConfirm .denyButton {
     background: rgb(36, 34, 34);
 }
 
-.popupAlertConfirmDelete h2 {
+.popupAlertConfirm h2 {
     font-size: 13px;
 }
 
@@ -178,30 +178,30 @@
         background: rgb(230, 172, 57);
     }
 
-    .popupAlertConfirmDelete {
+    .popupAlertConfirm {
         width: 36rem;
     }
 
-    .popupAlertConfirmDelete button {
+    .popupAlertConfirm button {
         width: 12rem;
         height: 3.4rem;
         font-size: 19px;
     }
 
-    .popupAlertConfirmDelete .swal2-icon-content,
+    .popupAlertConfirm .swal2-icon-content,
     .popupAlertWarning .swal2-icon-content {
         font-size: 60px;
     }
 
-    .popupAlertConfirmDelete .confirmButton {
+    .popupAlertConfirm .confirmButton {
         background: red;
     }
 
-    .popupAlertConfirmDelete .denyButton {
+    .popupAlertConfirm .denyButton {
         background: rgb(36, 34, 34);
     }
 
-    .popupAlertConfirmDelete h2 {
+    .popupAlertConfirm h2 {
         font-size: 22px;
     }
 

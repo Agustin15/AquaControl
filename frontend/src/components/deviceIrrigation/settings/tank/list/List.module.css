@@ -1,0 +1,140 @@
+.tanks {
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    width: 95%;
+    gap: 1.5rem;
+    margin-top: 0rem;
+    padding-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.tanks li {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    background: rgba(5, 60, 115, 0.245);
+    padding: 1rem;
+    width: auto;
+    height: auto;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+
+}
+
+.tanks li span {
+    width: 100%;
+    text-align: start;
+}
+
+
+.tanks li img {
+    width: 35px;
+    height: 35px;
+}
+
+.tanks li .edit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.tanks li .edit button {
+    background: none;
+    border: none;
+}
+
+.tanks li .edit button img {
+    width: 22px;
+    height: 22px;
+}
+
+.options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+}
+
+.options button {
+    background: none;
+    box-shadow: none;
+    border: none;
+    width: auto;
+}
+
+.options button img {
+    width: 19px;
+    height: 19px;
+}
+
+.options .iconDelete {
+    width: 22px;
+    height: 22px;
+}
+
+
+@media (width>=750px) {
+
+    .tanks li {
+        font-size: 17px;
+        font-weight: bold;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+    }
+
+    .tanks li span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .tanks li img {
+        width: 35px;
+        height: 35px;
+    }
+
+    .tanks li .edit {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .tanks li .edit button {
+        background: none;
+        border: none;
+    }
+
+    .tanks li .edit button img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .options {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+    }
+
+
+    .options button img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .options .iconDelete {
+        width: 36px;
+        height: 36px;
+    }
+}

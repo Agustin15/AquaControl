@@ -2,7 +2,7 @@ const localhostBackend = import.meta.env.VITE_BACKEND_LOCALHOST;
 import Swal from "sweetalert2";
 import "../../../../alertSwal/alertSwal.css";
 import {
-  alertConfirmDelete,
+  alertConfirm,
   alertSuccess,
   alertError,
 } from "../../../../alertSwal/alertSwal.js";
@@ -21,10 +21,8 @@ export const Delete = ({}) => {
   }, []);
 
   const handleDelete = async () => {
-    const result = await alertConfirmDelete(
-      "¿Desea eliminar el registro de la plantacion N° " +
-        deletePlantation.id +
-        "?",
+    const result = await alertConfirm(
+      `¿Desea eliminar el registro de la plantacion N° ${deletePlantation.id}?`,
     );
 
     if (result.isConfirmed == true) {

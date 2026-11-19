@@ -33,7 +33,7 @@ export const Add = () => {
 
     if (deviceStateConnection != "online")
       return alertWarning(
-        "El equipo de riego debe estar conectado para agregar una nueva plantacion",
+        "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
       );
 
     try {

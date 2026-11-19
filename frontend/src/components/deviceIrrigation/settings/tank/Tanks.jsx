@@ -1,26 +1,14 @@
 import styles from "./Tanks.module.css";
-import iconNoTanks from "../../../../assets/img/noTanks.png";
 import iconAdd from "../../../../assets/img/add.png";
-import iconDelete from "../../../../assets/img/delete.png";
-import iconEdit from "../../../../assets/img/edit.png";
-import { DrawingLevelTank } from "../../drawingLevelTank/DrawingLevelTank";
+import iconNoTanks from "../../../../assets/img/noTanks.png";
 import { useEffect } from "react";
 import { useTank } from "../../../../contexts/tankContext/TankContext";
 import { Options } from "./options/Options";
-import { useFormTank } from "../../../../contexts/tankContext/FormTankContext";
+import { List } from "./list/List";
 
 export const Tanks = () => {
-  const {
-    tanks,
-    loadingTanks,
-    errorTanks,
-    getTanks,
-    setShowFormAdd,
-    setEditTank,
-    setDeleteTank,
-  } = useTank();
-
-  const { setValuesForm } = useFormTank();
+  const { tanks, loadingTanks, errorTanks, getTanks, setShowFormAdd } =
+    useTank();
 
   useEffect(() => {
     getTanks();
@@ -51,32 +39,7 @@ export const Tanks = () => {
         </div>
       )}
 
-      <ul className={styles.tanks}>
-        {tanks.map((tank, index) => (
-          <li key={index}>
-            <DrawingLevelTank currentLevelTank={100} />
-            <span>Tanque N°{tank.id}</span>
-
-            <div className={styles.edit}>
-              <span>Altura: {tank.height}cm</span>
-            </div>
-
-            <div className={styles.options}>
-              <button onClick={() => setDeleteTank(tank)}>
-                <img className={styles.iconDelete} src={iconDelete}></img>
-              </button>
-              <button
-                onClick={() => {
-                  setValuesForm({ id: tank.id, height: tank.height });
-                  setEditTank(tank);
-                }}
-              >
-                <img src={iconEdit}></img>
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <List tanks={tanks} />
 
       <Options />
     </div>

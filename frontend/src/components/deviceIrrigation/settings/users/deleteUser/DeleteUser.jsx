@@ -2,7 +2,7 @@ const localhostBackend = import.meta.env.VITE_BACKEND_LOCALHOST;
 import Swal from "sweetalert2";
 import "../../../../alertSwal/alertSwal.css";
 import {
-  alertConfirmDelete,
+  alertConfirm,
   alertError,
   alertSuccess,
 } from "../../../../alertSwal/alertSwal";
@@ -16,21 +16,18 @@ export const DeleteUser = ({ deleteUser, setDeleteUser }) => {
   const { updateAccessToken } = useAuth();
 
   useEffect(() => {
-    const confirmDelete = async () => {
-      let title =
-        "¿Desea desvincular al usuario " +
-        deleteUser.user.username +
-        " del dispositivo?";
-
-      const confirmation = await alertConfirmDelete(title);
-      if (confirmation.isConfirmed) {
-        await fetchDelete(true);
-      } else setDeleteUser(null);
-      return;
-    };
-
     confirmDelete();
   }, []);
+
+  const confirmDelete = async () => {
+    let title = `¿Desea desvincular al usuario ${deleteUser.user.username} del dispositivo?`;
+
+    const confirmation = await alertConfirm(title);
+    if (confirmation.isConfirmed) {
+      await fetchDelete(true);
+    } else setDeleteUser(null);
+    return;
+  };
 
   const fetchDelete = async (retry) => {
     Swal.fire({

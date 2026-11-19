@@ -6,9 +6,10 @@
 }
 
 .options button {
-    margin-top: 1rem;
+    margin-top: 2rem;
     width: 12rem;
     padding: 0.4rem 0 0.4rem 0;
+    font-size: 12px;
     border: none;
     color: white;
     border-radius: 5px;

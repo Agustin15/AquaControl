@@ -29,16 +29,16 @@
 
 .plantations li .settings {
     position: absolute;
-    top: 0.5rem;
-    right: 0.2rem;
+    top: 0.3rem;
+    right: 0.1rem;
     background: none;
     border: none;
 }
 
 
 .plantations li .settings img {
-    width: 31px;
-    height: 31px;
+    width: 20px;
+    height: 20px;
 }
 
 .plantations li .iconPlantation {
@@ -89,6 +89,21 @@
     .plantations li .iconPlantation {
         width: 80px;
         height: 80px;
+    }
+
+
+    .plantations li .settings {
+        position: absolute;
+        top: 0.2rem;
+        right: 0.2rem;
+        background: none;
+        border: none;
+    }
+
+
+    .plantations li .settings img {
+        width: 31px;
+        height: 31px;
     }
 
     .plantations li .details {
