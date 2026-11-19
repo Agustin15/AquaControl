@@ -80,17 +80,17 @@
      .searchUser {
          gap: 1rem;
          margin-top: 1rem;
-         font-size: 18px;
+         font-size: 20px;
          width: 85%;
          position: relative;
      }
 
      .searchUser input {
          width: 98%;
-         height: 3.5rem;
+         height: 4rem;
          top: 2.3rem;
          border-radius: 3px;
-         font-size: 18px;
+         font-size: 20px;
          border: 1px solid rgb(159, 159, 159);
      }
 
@@ -120,17 +120,16 @@
      .usersMatch li {
          padding-left: 2%;
          padding-bottom: 1rem;
-         height: 1.5rem;
+         height: 2rem;
          width: 98%;
          border-bottom: 1px solid rgb(225, 225, 225);
 
      }
 
      .usersMatch li img {
-         width: 40px;
-         height: 40px;
+         width: 44px;
+         height: 44px;
 
      }
-
 
  }

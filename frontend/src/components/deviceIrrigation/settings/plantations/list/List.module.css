@@ -1,0 +1,122 @@
+.plantations {
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 95%;
+    gap: 1.5rem;
+    padding-bottom: 0.4rem;
+
+}
+
+.plantations li {
+    position: relative;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    width: auto;
+    height: auto;
+    background: rgba(5, 60, 115, 0.245);
+    border-radius: 5px;
+    font-weight: bold;
+    color: white;
+
+}
+
+.plantations li .settings {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.2rem;
+    background: none;
+    border: none;
+}
+
+
+.plantations li .settings img {
+    width: 31px;
+    height: 31px;
+}
+
+.plantations li .iconPlantation {
+    width: 40px;
+    height: 40px;
+}
+
+.plantations li .details {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    font-size: 10px;
+    gap: 0.5rem;
+}
+
+.plantations li .details span {
+    width: 90%;
+    text-align: start;
+}
+
+.options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.options button {
+    background: none;
+    border: none;
+}
+
+.options button img {
+    width: 19px;
+    height: 19px;
+}
+
+.options button .iconDelete {
+    width: 23px;
+    height: 23px;
+}
+
+@media (width>=750px) {
+
+    .plantations {
+        padding-bottom: 1rem;
+    }
+
+    .plantations li .iconPlantation {
+        width: 80px;
+        height: 80px;
+    }
+
+    .plantations li .details {
+        font-size: 17px;
+        gap: 0.5rem;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .plantations li .details span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .options {
+        gap: 0.3rem;
+    }
+
+    .options button img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .options button .iconDelete {
+        width: 39px;
+        height: 39px;
+    }
+
+}

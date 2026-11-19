@@ -17,20 +17,20 @@ export const Delete = ({}) => {
     usePlantation();
 
   useEffect(() => {
-    const handleDelete = async () => {
-      const result = await alertConfirmDelete(
-        "¿Desea eliminar el registro de la plantacion N° " +
-          deletePlantation.id +
-          "?",
-      );
-
-      if (result.isConfirmed == true) {
-        await fetchDelete(true);
-      } else setDeletePlantation(null);
-    };
-
     handleDelete();
   }, []);
+
+  const handleDelete = async () => {
+    const result = await alertConfirmDelete(
+      "¿Desea eliminar el registro de la plantacion N° " +
+        deletePlantation.id +
+        "?",
+    );
+
+    if (result.isConfirmed == true) {
+      await fetchDelete(true);
+    } else setDeletePlantation(null);
+  };
 
   const fetchDelete = async (retry) => {
     Swal.fire({

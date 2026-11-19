@@ -63,7 +63,7 @@
         gap: 0.8rem;
         position: relative;
         color: white;
-        font-size: 16px;
+        font-size: 18px;
     }
 
     .add .header img {
@@ -73,7 +73,7 @@
     }
 
     .add .header button {
-        font-size: 17px;
+        font-size: 18px;
     }
 
 

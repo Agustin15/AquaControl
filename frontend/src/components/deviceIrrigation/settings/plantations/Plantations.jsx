@@ -1,13 +1,10 @@
 import styles from "./Plantations.module.css";
 import iconNoPlantations from "../../../../assets/img/noPlantations.png";
 import iconAdd from "../../../../assets/img/add.png";
-import iconDelete from "../../../../assets/img/delete.png";
-import iconInfo from "../../../../assets/img/info.png";
-import iconEdit from "../../../../assets/img/edit.png";
 import { usePlantation } from "../../../../contexts/plantationContext/PlantationContext";
 import { useEffect } from "react";
-import { useFormPlantation } from "../../../../contexts/plantationContext/FormPlantationContext";
 import { Options } from "./options/Options";
+import { List } from "./list/List";
 
 export const Plantations = () => {
   const {
@@ -17,12 +14,7 @@ export const Plantations = () => {
     getPlantations,
     loadCropsTypes,
     setShowFormAdd,
-    setInfoPlantation,
-    setEditPlantation,
-    setDeletePlantation,
   } = usePlantation();
-
-  const { setValuesForm } = useFormPlantation();
 
   useEffect(() => {
     getPlantations();
@@ -54,37 +46,7 @@ export const Plantations = () => {
         </div>
       )}
 
-      <ul className={styles.plantations}>
-        {plantations.map((plantation, index) => (
-          <li key={index}>
-            <img
-              className={styles.iconPlantation}
-              src={plantation.cropType.image}
-            ></img>
-            <div className={styles.details}>
-              <span>Plantacion N°{plantation.id}</span>
-              <span>Cultivo:{plantation.cropType.name}s</span>
-              <div className={styles.options}>
-                <button onClick={() => setDeletePlantation(plantation)}>
-                  <img className={styles.iconDelete} src={iconDelete}></img>
-                </button>
-                <button
-                  onClick={() => {
-                    setValuesForm(plantation);
-                    setEditPlantation(plantation);
-                  }}
-                >
-                  <img src={iconEdit}></img>
-                </button>
-                <button onClick={() => setInfoPlantation(plantation)}>
-                  <img src={iconInfo}></img>
-                </button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-
+      <List />
       <Options />
     </div>
   );

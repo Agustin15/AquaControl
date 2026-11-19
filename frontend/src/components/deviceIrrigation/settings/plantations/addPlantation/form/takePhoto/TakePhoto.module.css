@@ -56,7 +56,7 @@
         align-items: start;
         width: 85%;
         gap: 0.7rem;
-        font-size: 17px;
+        font-size: 20px;
     }
 
     .takePhoto img {
@@ -73,9 +73,9 @@
     }
 
     .takePhoto .row button {
-        font-size: 17px;
+        font-size: 18px;
         width: 12rem;
-        height: 2.4rem;
+        height: 2.8rem;
         border-radius: 5px;
     }
 

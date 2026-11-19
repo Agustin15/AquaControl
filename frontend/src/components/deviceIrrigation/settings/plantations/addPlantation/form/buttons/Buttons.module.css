@@ -31,8 +31,9 @@
 @media (width>=750px) {
 
     .options button {
-        margin-top: 1rem;
+        margin-top: 3rem;
         width: 16rem;
+        height: 3.2rem;
         font-size: 19px;
     }
 

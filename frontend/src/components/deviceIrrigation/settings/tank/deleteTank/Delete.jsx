@@ -16,18 +16,18 @@ export const Delete = ({}) => {
   const { setDeleteTank, deleteTank, getTanks } = useTank();
 
   useEffect(() => {
-    const handleDelete = async () => {
-      const result = await alertConfirmDelete(
-        "¿Desea eliminar el tanque N° " + deleteTank.id + "?",
-      );
-
-      if (result.isConfirmed == true) {
-        await fetchDelete(true);
-      } else setDeleteTank(null);
-    };
-
     handleDelete();
   }, []);
+
+  const handleDelete = async () => {
+    const result = await alertConfirmDelete(
+      "¿Desea eliminar el tanque N° " + deleteTank.id + "?",
+    );
+
+    if (result.isConfirmed == true) {
+      await fetchDelete(true);
+    } else setDeleteTank(null);
+  };
 
   const fetchDelete = async (retry) => {
     Swal.fire({

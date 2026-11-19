@@ -4,10 +4,17 @@ import { Add } from "../addPlantation/Add.jsx";
 import { Edit } from "../editPlantation/Edit.jsx";
 import { Info } from "../info/Info.jsx";
 import { Delete } from "../deletePlantation/Delete.jsx";
+import { SettingsSensor } from "../settingsSensor/SettingsSensor.jsx";
 import { usePlantation } from "../../../../../contexts/plantationContext/PlantationContext.jsx";
 
 export const Options = () => {
-  const { showFormAdd, infoPlantation, editPlantation, deletePlantation } = usePlantation();
+  const {
+    showFormAdd,
+    infoPlantation,
+    editPlantation,
+    deletePlantation,
+    settingSensor,
+  } = usePlantation();
   return (
     <>
       {showFormAdd &&
@@ -38,6 +45,14 @@ export const Options = () => {
         createPortal(
           <Modal>
             <Delete />
+          </Modal>,
+          document.getElementById("contentBody"),
+        )}
+
+      {settingSensor &&
+        createPortal(
+          <Modal>
+            <SettingsSensor plantation={settingSensor} />
           </Modal>,
           document.getElementById("contentBody"),
         )}

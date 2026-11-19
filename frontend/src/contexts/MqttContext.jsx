@@ -60,21 +60,16 @@ export const MqttProvider = ({ children }) => {
 
   useEffect(() => {
     if (!deviceSelected) return;
-
-    mqttClient.removeListener("message", receiveMessages);
-    mqttClient.on("message", receiveMessages);
-  }, [
-    deviceSelected,
-    tankLiveSelected,
-    plantationLiveSelected,
-    waterPlantationLiveInProgress,
-  ]);
+    subscribeStateDevice();
+    subscribeWeather();
+  }, [deviceSelected]);
 
   useEffect(() => {
     if (!deviceSelected) return;
 
-    subscribeWeather();
-  }, [deviceSelected]);
+    mqttClient.removeListener("message", receiveMessages);
+    mqttClient.on("message", receiveMessages);
+  }, [tankLiveSelected, plantationLiveSelected, waterPlantationLiveInProgress]);
 
   const reconnectToBroker = () => {
     mqttClient.reconnect();
@@ -86,6 +81,28 @@ export const MqttProvider = ({ children }) => {
         throw error;
       }
     });
+  };
+
+  const subscribeWeather = () => {
+    try {
+      subscribeToTopic(`device/${deviceSelected.id}/weather`, 2);
+    } catch {
+      alertError(
+        "Error al conectar con los datos del clima del dispositivo",
+        "No se pudo establecer conexion con el servidor",
+      );
+    }
+  };
+
+  const subscribeStateDevice = () => {
+    try {
+      subscribeToTopic(`device/${deviceSelected.id}/state`, 2);
+    } catch {
+      alertError(
+        "Error al conectar con el estado del dispositivo",
+        "No se pudo establecer conexion con el servidor",
+      );
+    }
   };
 
   const subscribeHumidityPlantation = (plantation) => {
@@ -130,17 +147,6 @@ export const MqttProvider = ({ children }) => {
     }
   };
 
-  const subscribeWeather = () => {
-    try {
-      subscribeToTopic(`device/${deviceSelected.id}/weather`, 2);
-    } catch {
-      alertError(
-        "Error al conectar con los datos del clima del dispositivo",
-        "No se pudo establecer conexion con el servidor",
-      );
-    }
-  };
-
   function receiveMessages(topic, message) {
     switch (true) {
       case tankLiveSelected &&
@@ -170,8 +176,8 @@ export const MqttProvider = ({ children }) => {
         break;
 
       case topic == `device/${deviceSelected.id}/state`:
-        const deviceStateConnection = JSON.parse(message.toString());
-        setDeviceStateConnection(deviceStateConnection);
+        const stateConnection = message.toString();
+        setDeviceStateConnection(stateConnection);
         break;
     }
   }
@@ -189,7 +195,7 @@ export const MqttProvider = ({ children }) => {
 
     if (!result)
       return alertWarning(
-        "Ups,la conexion con el sistema de riego no se pudo establecer",
+        "Ups,la conexion con el servidor no se pudo establecer",
       );
 
     setWaterPlantationLiveInProgress(true);
@@ -208,10 +214,26 @@ export const MqttProvider = ({ children }) => {
 
     if (!result)
       return alertWarning(
-        "Ups,la conexion con el sistema de riego no se pudo establecer",
+        "Ups,la conexion con el servidor no se pudo establecer",
       );
 
     setWaterPlantationLiveInProgress(false);
+  };
+
+  const sendCalibrationSensorPlantation = async (idPlantation, option) => {
+    const result = await mqttClient.publishAsync(
+      `device/${deviceSelected.id}/plantation/sensor`,
+      JSON.stringify({
+        idPlantation: idPlantation,
+        option: option,
+      }),
+      { qos: 2, retain: false },
+    );
+
+    if (!result) {
+      alertWarning("Ups,la conexion con el servidor no se pudo establecer");
+      return false;
+    } else return true;
   };
 
   return (
@@ -227,13 +249,14 @@ export const MqttProvider = ({ children }) => {
         currentLevelTank,
         sendStartWaterPlantation,
         sendStopWaterPlantation,
+        sendCalibrationSensorPlantation,
         plantationLiveSelected,
         setPlantationLiveSelected,
         tankLiveSelected,
         setTankLiveSelected,
         waterPlantationLiveInProgress,
         liveWeather,
-        deviceStateConnection
+        deviceStateConnection,
       }}
     >
       {children}

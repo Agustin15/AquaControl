@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { useDevice } from "../deviceContext/DeviceContext.jsx";
 import { useAuth } from "../AuthContext.jsx";
 import { useMqtt } from "../MqttContext.jsx";
@@ -16,6 +16,7 @@ export const PlantationProvider = ({ children }) => {
   const [infoPlantation, setInfoPlantation] = useState(null);
   const [editPlantation, setEditPlantation] = useState(null);
   const [deletePlantation, setDeletePlantation] = useState(null);
+  const [settingSensor, setSettingSensor] = useState(null);
 
   const [errorLoadCrops, setErrorLoadCrops] = useState("");
   const [cropsTypes, setCropsTypes] = useState([]);
@@ -131,6 +132,8 @@ export const PlantationProvider = ({ children }) => {
         setDeletePlantation,
         plantationSelected,
         setPlantationSelected,
+        settingSensor,
+        setSettingSensor,
       }}
     >
       {children}

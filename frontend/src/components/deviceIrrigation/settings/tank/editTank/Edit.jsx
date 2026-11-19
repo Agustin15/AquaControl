@@ -8,17 +8,24 @@ import {
 } from "../../../../alertSwal/alertSwal.js";
 import { useTank } from "../../../../../contexts/tankContext/TankContext.jsx";
 import { useFormTank } from "../../../../../contexts/tankContext/FormTankContext.jsx";
+import { useMqtt } from "../../../../../contexts/MqttContext.jsx";
 
 export const Edit = () => {
   const { setEditTank, getTanks } = useTank();
   const { fetchPostOrPut, valuesForm, setValuesForm, setErrorsForm } =
     useFormTank();
+  const { deviceStateConnection } = useMqtt();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (valuesForm.height.length == 0 || valuesForm.height <= 0)
       return alertWarning("Debe completar correctamente el campo altura");
+
+    if (deviceStateConnection != "online")
+      return alertWarning(
+        "El equipo de riego debe estar conectado para editar datos del tanque",
+      );
 
     try {
       await fetchPostOrPut("PUT", true);

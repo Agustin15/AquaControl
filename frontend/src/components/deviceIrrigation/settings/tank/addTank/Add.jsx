@@ -3,6 +3,7 @@ import iconAdd from "../../../../../assets/img/add.png";
 import { Form } from "./form/Form.jsx";
 import { useTank } from "../../../../../contexts/tankContext/TankContext.jsx";
 import { useFormTank } from "../../../../../contexts/tankContext/FormTankContext.jsx";
+import { useMqtt } from "../../../../../contexts/MqttContext.jsx";
 import {
   alertError,
   alertSuccess,
@@ -13,12 +14,18 @@ export const Add = () => {
   const { setShowFormAdd, getTanks } = useTank();
   const { fetchPostOrPut, valuesForm, setValuesForm, setErrorsForm } =
     useFormTank();
+  const { deviceStateConnection } = useMqtt();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (valuesForm.height.length == 0 || valuesForm.height <= 0)
       return alertWarning("Debe completar correctamente el campo altura");
+
+    if (deviceStateConnection != "online")
+      return alertWarning(
+        "El equipo de riego debe estar conectado para eliminar agregar un tanque",
+      );
 
     try {
       await fetchPostOrPut("POST", true);

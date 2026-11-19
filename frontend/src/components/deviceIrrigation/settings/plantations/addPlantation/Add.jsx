@@ -3,6 +3,7 @@ import iconAdd from "../../../../../assets/img/add.png";
 import { Form } from "./form/Form.jsx";
 import { usePlantation } from "../../../../../contexts/plantationContext/PlantationContext.jsx";
 import { useFormPlantation } from "../../../../../contexts/plantationContext/FormPlantationContext.jsx";
+import { useMqtt } from "../../../../../contexts/MqttContext.jsx";
 import {
   alertError,
   alertSuccess,
@@ -11,14 +12,10 @@ import {
 
 export const Add = () => {
   const { getPlantations, setShowFormAdd } = usePlantation();
+  const { deviceStateConnection } = useMqtt();
 
-  const {
-    fetchPostOrPut,
-    valuesForm,
-    setValuesForm,
-    setErrorsForm,
-    clean,
-  } = useFormPlantation();
+  const { fetchPostOrPut, valuesForm, setValuesForm, setErrorsForm, clean } =
+    useFormPlantation();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -33,6 +30,11 @@ export const Add = () => {
 
     if (valuesForm.humidityMax <= valuesForm.humidityMin)
       return alertWarning("Humedad maxima debe ser mayor a humedad minima");
+
+    if (deviceStateConnection != "online")
+      return alertWarning(
+        "El equipo de riego debe estar conectado para agregar una nueva plantacion",
+      );
 
     try {
       await fetchPostOrPut("POST", true);
@@ -60,7 +62,10 @@ export const Add = () => {
     } catch (error) {
       const errorMessage =
         error?.message || "No se pudo agregar la nueva plantación";
-      alertError("Ups algo salio mal al agregar una nueva plantacion", errorMessage);
+      alertError(
+        "Ups algo salio mal al agregar una nueva plantacion",
+        errorMessage,
+      );
     }
 
     return;

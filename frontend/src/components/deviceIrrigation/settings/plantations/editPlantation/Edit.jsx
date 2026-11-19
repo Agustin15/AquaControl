@@ -3,6 +3,7 @@ import iconEdit from "../../../../../assets/img/edit.png";
 import { Form } from "../addPlantation/form/Form.jsx";
 import { usePlantation } from "../../../../../contexts/plantationContext/PlantationContext.jsx";
 import { useFormPlantation } from "../../../../../contexts/plantationContext/FormPlantationContext.jsx";
+import { useMqtt } from "../../../../../contexts/MqttContext.jsx";
 import {
   alertError,
   alertSuccess,
@@ -11,6 +12,7 @@ import {
 
 export const Edit = () => {
   const { setEditPlantation, editPlantation, getPlantations } = usePlantation();
+  const { deviceStateConnection } = useMqtt();
 
   const { fetchPostOrPut, setErrorsForm, clean, valuesForm } =
     useFormPlantation();
@@ -25,6 +27,11 @@ export const Edit = () => {
       valuesForm.cropType == null
     )
       return alertWarning("Debe completar todos los campos correctamente");
+
+    if (deviceStateConnection != "online")
+      return alertWarning(
+        "El equipo de riego debe estar conectado para actualizar los datos de la plantacion",
+      );
 
     try {
       await fetchPostOrPut("PUT", true);

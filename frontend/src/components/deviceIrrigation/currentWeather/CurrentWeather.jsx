@@ -6,16 +6,19 @@ import { useMqtt } from "../../../contexts/MqttContext";
 
 export const CurrentWeather = () => {
   const { liveWeather } = useMqtt();
+
   return (
     <ul className={styles.currentWeather}>
-      <li className={liveWeather == null ? styles.noWeather : ""}>
+      <li>
         <img
-          className={liveWeather ? styles.iconSky : ""}
+          className={
+            liveWeather != null ? styles.iconWeather : styles.iconNoWeather
+          }
           src={liveWeather ? `https:${liveWeather.icon}` : iconNoWeather}
         ></img>
 
         {liveWeather ? (
-          <div className={styles.column}>
+          <div className={styles.row}>
             <div>
               <img src={iconTemperature}></img>
               <span>{liveWeather.temperature}°</span>

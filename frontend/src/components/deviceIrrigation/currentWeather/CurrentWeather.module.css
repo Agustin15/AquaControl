@@ -3,7 +3,7 @@
     justify-content: center;
     align-items: center;
     gap: 0.6rem;
-    width: auto;
+    width: 23vw;
     height: auto;
     margin: 0;
     padding: 0;
@@ -14,95 +14,70 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.5rem;
     font-weight: bold;
     font-size: 10px;
-    width: 6.5rem;
+    width: 100%;
     height: 2.9rem;
     background: rgba(0, 0, 0, 0.288);
     border-radius: 4px;
 }
 
-.currentWeather .noWeather {
-    width: 9.7rem;
-    padding-left: 0.6rem;
+.currentWeather li .iconNoWeather {
+    width: 35px;
+    height: 35px;
 }
 
-.currentWeather .noWeather img {
-    width: 29px;
-    height: 29px;
+.currentWeather li .iconWeather {
+    width: 42px;
+    height: 42px;
 }
 
-.currentWeather .iconSky {
-    width: 50px;
-    height: 50px;
-}
-
-.currentWeather .column {
+.currentWeather .row {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.5rem;
+    font-size: 11px;
 }
 
-.currentWeather .column img {
-    width: 18px;
-    height: 18px;
+.currentWeather .row img {
+    width: 21px;
+    height: 21px;
 }
 
-.currentWeather .column div {
+.currentWeather .row div {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 0.2rem;
     margin-left: -0.3rem;
 }
 
 @media (width>=750px) {
 
-    .currentWeather {
-        right: 4.5rem;
-    }
-
     .currentWeather li {
         font-size: 16px;
-        width: 8rem;
-        height: 4rem;
+        height: 4.3rem;
     }
 
-    .currentWeather .noWeather {
-        width: 16rem;
-        padding-left: 0.2rem;
+    .currentWeather li .iconNoWeather {
+        width: 53px;
+        height: 53px;
+    }
+
+    .currentWeather li .iconWeather {
+        width: 70px;
+        height: 70px;
+    }
+
+    .currentWeather .row {
         gap: 0.5rem;
+        font-size: 17px;
     }
 
-    .currentWeather .noWeather img {
-        width: 41px;
-        height: 41px;
+    .currentWeather .row img {
+        width: 36px;
+        height: 36px;
     }
 
-    .currentWeather .iconSky {
-        width: 50px;
-        height: 50px;
-    }
-
-    .currentWeather .column {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.3rem;
-    }
-
-    .currentWeather .column img {
-        width: 30px;
-        height: 30px;
-    }
-
-    .currentWeather .column div {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 0.2rem;
-        margin-left: -0.3rem;
-    }
 }

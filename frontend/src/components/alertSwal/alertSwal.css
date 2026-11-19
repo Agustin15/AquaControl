@@ -126,13 +126,13 @@
     .popupAlertError,
     .popupAlertSuccess,
     .popupAlertWarning {
-        width: 30rem;
+        width: 35rem;
     }
 
     .popupAlertError h2,
     .popupAlertSuccess h2,
     .popupAlertWarning h2 {
-        font-size: 18px;
+        font-size: 20px;
         margin: 0;
         padding: 0;
     }
@@ -157,7 +157,7 @@
 
     .popupAlertError p,
     .popupAlertSuccess p {
-        font-size: 18px;
+        font-size: 20px;
     }
 
     .popupAlertError button,
@@ -184,8 +184,8 @@
 
     .popupAlertConfirmDelete button {
         width: 12rem;
-        height: 3rem;
-        font-size: 17px;
+        height: 3.4rem;
+        font-size: 19px;
     }
 
     .popupAlertConfirmDelete .swal2-icon-content,
@@ -202,12 +202,11 @@
     }
 
     .popupAlertConfirmDelete h2 {
-        font-size: 17px;
+        font-size: 22px;
     }
 
-
     .titleLoading {
-        font-size: 17px;
+        font-size: 20px;
     }
 
     .popupAlertIrrigation {
