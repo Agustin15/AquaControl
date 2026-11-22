@@ -4,14 +4,14 @@ import iconNoTanks from "../../../assets/img/noTanks.png";
 import { useEffect, useState } from "react";
 import { usePlantation } from "../../../contexts/plantationContext/PlantationContext";
 import { useTank } from "../../../contexts/tankContext/TankContext";
-import { CurrentIrrigation } from "./currentIrrigation/CurrentIrrigation";
+import { useMqtt } from "../../../contexts/MqttContext.jsx";
 import { Record } from "./record/Record";
 import { Menu } from "./menu/Menu";
 import { WaterPlantationProvider } from "../../../contexts/WaterPlantationContext";
-import { useMqtt } from "../../../contexts/MqttContext.jsx";
+import { Realtime } from "./realtime/Realtime.jsx";
 
 export const Irrigation = () => {
-  const [optionSelected, setOptionSelected] = useState("Irrigation");
+  const [optionSelected, setOptionSelected] = useState("Realtime");
   const [loadingInit, setLoadingInit] = useState(true);
   const { getPlantations, errorPlantations, plantations } = usePlantation();
   const { getTanks, errorTanks } = useTank();
@@ -89,9 +89,9 @@ export const Irrigation = () => {
               </li>
             ))}
           </ul>
-          {optionSelected == "Irrigation" ? (
+          {optionSelected == "Realtime" ? (
             <WaterPlantationProvider>
-              <CurrentIrrigation />
+              <Realtime/>
             </WaterPlantationProvider>
           ) : (
             <WaterPlantationProvider>

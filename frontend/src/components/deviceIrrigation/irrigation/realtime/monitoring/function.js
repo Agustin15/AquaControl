@@ -1,4 +1,4 @@
-export const getCustomsToTankAccordigMeasure = (currentLevelTank) => {
+export const getCustomMessageTank = (currentLevelTank) => {
   let messageTank, colorMessageTank;
   switch (true) {
     case currentLevelTank > 100:
@@ -29,12 +29,13 @@ export const getCustomsToTankAccordigMeasure = (currentLevelTank) => {
   return { messageTank: messageTank, colorMessageTank: colorMessageTank };
 };
 
-export const getCustomsToHumidityAccordigMeasure = (
+export const getCustomMessagePlantation = (
   currentHumidityPlantation,
-  plantationLiveSelected,
+  plantation,
 ) => {
-  const percentege =
-    (currentHumidityPlantation * 100) / plantationLiveSelected.humidityMax;
+  let percentege =
+    ((currentHumidityPlantation - plantation.humidityMin) * 100) /
+    (plantation.humidityMax - plantation.humidityMin);
 
   let messageHumidity, colorMessageHumidity;
 

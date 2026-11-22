@@ -5,7 +5,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    overflow-y: scroll;
+    scrollbar-width: none;
+}
+
+.containLogsWeekday .humidityOptime {
+    color: white;
+    font-size: 12px;
+    width: 95%;
+    margin-top: 0.3rem;
+}
+
+
+.containLogsWeekday {
+    width: 90%;
+    height: auto;
+    padding-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     overflow-y: scroll;
     scrollbar-width: none;
 }
@@ -29,8 +47,10 @@
     width: 98%;
     border-bottom: 1px solid rgba(10, 10, 10, 0.233);
     color: white;
-    font-size: 13px;
+    font-size: 13px
 }
+
+
 
 .loading,
 .noLogs {
@@ -79,11 +99,16 @@
 
 @media (width>=750px) {
 
+    .containLogsWeekday .humidityOptime {
+        font-size: 16px;
+    }
+
     .containLogsWeekday .containLogs h3 {
         margin: 0;
         padding: 0 0 1rem 1rem;
         font-size: 20px;
     }
+
 
     .containLogsWeekday .containLogs {
         padding-bottom: 1rem;

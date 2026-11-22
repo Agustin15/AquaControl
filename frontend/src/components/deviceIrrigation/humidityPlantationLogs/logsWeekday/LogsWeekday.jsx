@@ -1,6 +1,7 @@
 import styles from "./LogsWeekday.module.css";
 import iconLogs from "../../../../assets/img/noHumidityLogs.png";
 import { useEffect, useState } from "react";
+import { usePlantation } from "../../../../contexts/plantationContext/PlantationContext.jsx";
 import { useWeekdayLogs } from "../../../../contexts/LogsWeekdayContext";
 import { Weekdays } from "../../weekdays/Weekdays.jsx";
 import { Logs } from "../logs/Logs.jsx";
@@ -14,8 +15,10 @@ export const LogsWeekday = () => {
     weekdaySelected,
     getDateOfWeekdaySelected,
   } = useWeekdayLogs();
+  const { plantationSelected } = usePlantation();
 
-  const [humidityPlantationLogsByDay, setHumidityPlantationLogsByDay] = useState([]);
+  const [humidityPlantationLogsByDay, setHumidityPlantationLogsByDay] =
+    useState([]);
 
   useEffect(() => {
     if (!weekdayLogs) return;
@@ -39,6 +42,12 @@ export const LogsWeekday = () => {
 
   return (
     <div className={styles.containLogsWeekday}>
+     
+      <p className={styles.humidityOptime}>
+        <b>Rango de humedad optimo:</b> {plantationSelected.humidityMin}%-
+        {plantationSelected.humidityMax}%
+      </p>
+
       <div className={styles.containLogs}>
         <h3>{getDateOfWeekdaySelected()}</h3>
         {loadingLogs && (

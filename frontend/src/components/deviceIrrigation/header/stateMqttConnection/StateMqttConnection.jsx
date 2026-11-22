@@ -1,9 +1,9 @@
 import styles from "./StateMqttConnection.module.css";
-import iconConnected from "../../../assets/img/connected.png";
-import iconNoConnected from "../../../assets/img/noConnected.png";
-import { useMqtt } from "../../../contexts/MqttContext";
+import iconConnected from "../../../../assets/img/connected.png";
+import iconNoConnected from "../../../../assets/img/noConnected.png";
+import { useMqtt } from "../../../../contexts/MqttContext";
 import { useState } from "react";
-import { Modal } from "../../modal/Modal";
+import { Modal } from "../../../modal/Modal";
 import { createPortal } from "react-dom";
 
 export const StateMqttConnection = () => {

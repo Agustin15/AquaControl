@@ -4,7 +4,10 @@ import semicircleIcon from "../../../assets/img/semicircle.png";
 import { detailsHumidity } from "./function.js";
 
 export const DrawingLevelHumidity = ({ humidity, plantation }) => {
-  let percentege = (humidity * 100) / plantation.humidityMax;
+  let percentege =
+    ((humidity - plantation.humidityMin) * 100) /
+    (plantation.humidityMax - plantation.humidityMin);
+    
   let heightLevel = percentege > 100 ? 58 : (percentege * 58) / 100;
   let colorLevel = detailsHumidity(percentege);
 

@@ -1,27 +1,25 @@
-.currentIrrigate {
+.monitoring {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
 }
 
-
-
-.currentIrrigate .details {
+.monitoring {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
 }
 
-.currentIrrigate .details li {
+.monitoring li {
     display: flex;
     justify-content: start;
     align-items: center;
     color: white;
     gap: 0.5rem;
     padding-left: 0.2rem;
-    width: 15rem;
+    width: 16rem;
     height: 5rem;
     font-size: 11px;
     background: rgba(20, 65, 99, 0.159);
@@ -29,8 +27,7 @@
 }
 
 
-
-.currentIrrigate .details .column {
+.monitoring .column {
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -38,7 +35,7 @@
 }
 
 
-.currentIrrigate .details img {
+.monitoring img {
     width: 33px;
     height: 31px;
     margin-left: 0.5rem;
@@ -46,14 +43,14 @@
 
 @media (width>=750px) {
 
-    .currentIrrigate .details {
+    .monitoring {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1rem;
     }
 
-    .currentIrrigate .details li {
+    .monitoring li {
         gap: 0.8rem;
         padding-left: 0.2rem;
         width: 25rem;
@@ -62,7 +59,7 @@
 
     }
 
-    .currentIrrigate .details img {
+    .monitoring img {
         width: 46px;
         height: 46px;
         margin-left: 0.5rem;

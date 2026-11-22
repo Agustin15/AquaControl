@@ -1,6 +1,6 @@
 import styles from "./DetailsPlantation.module.css";
-import iconInfo from "../../../../../assets/img/info.png";
-import iconPlantation from "../../../../../assets/img/plantation.png";
+import iconInfo from "../../../../../../assets/img/info.png";
+import iconPlantation from "../../../../../../assets/img/plantation.png";
 
 export const DetailsPlantation = ({ plantation, setShowInfoPlantation }) => {
   return (

@@ -6,8 +6,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useDevice } from "../../../contexts/deviceContext/DeviceContext";
 import { useMqtt } from "../../../contexts/MqttContext";
-import { StateMqttConnection } from "../stateMqttConnection/StateMqttConnection";
-import { CurrentWeather } from "../currentWeather/CurrentWeather";
+import { StateMqttConnection } from "./stateMqttConnection/StateMqttConnection";
+import { CurrentWeather } from "./currentWeather/CurrentWeather";
 import { Modal } from "../../modal/Modal";
 import { DeviceConnection } from "./deviceConnection/DeviceConnection";
 

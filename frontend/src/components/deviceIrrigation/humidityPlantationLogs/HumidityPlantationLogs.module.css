@@ -132,6 +132,13 @@
     border: 2px solid orange;
 }
 
+.humidityDetails {
+    color: white;
+    font-size: 13px;
+    width: 85%;
+    margin-top: 1rem;
+}
+
 @media (width>=750px) {
 
     .humidityPlantationLogs {

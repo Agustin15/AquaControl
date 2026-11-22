@@ -12,8 +12,8 @@ export const Menu = ({ optionSelected, setOptionSelected }) => {
   return (
     <ul className={styles.menu}>
       <li
-        onClick={() => setOptionSelected("Irrigation")}
-        className={optionSelected == "Irrigation" ? styles.selected : ""}
+        onClick={() => setOptionSelected("Realtime")}
+        className={optionSelected == "Realtime" ? styles.selected : ""}
       >
         Ver Riego
       </li>
