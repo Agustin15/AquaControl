@@ -3,7 +3,7 @@ CREATE DATABASE AquaControl;
 USE AquaControl
 
 CREATE TABLE Users(
-idUser INT IDENTITY(1,1) PRIMARY KEY,
+id INT IDENTITY(1,1) PRIMARY KEY,
 username VARCHAR(15) NOT NULL UNIQUE,
 email VARCHAR(30) NOT NULL UNIQUE CHECK(email LIKE '%@%.%'), 
 password VARCHAR(60) NOT NULL,
@@ -21,7 +21,7 @@ created DATETIME NOT NULL DEFAULT GETDATE(),
 
 CREATE TABLE Users_Devices(
 idDevice VARCHAR(25) FOREIGN KEY REFERENCES Devices(idDevice) ON DELETE CASCADE,
-idUser INT FOREIGN KEY REFERENCES Users(idUser) ON DELETE CASCADE,
+idUser INT FOREIGN KEY REFERENCES Users(id) ON DELETE CASCADE,
 role VARCHAR(13) NOT NULL CHECK(role IN ('Lector','Operador')),
 joined DATETIME NOT NULL DEFAULT GETDATE(),
 PRIMARY KEY(idDevice,idUser)
@@ -98,7 +98,7 @@ GO
 CREATE TABLE UserDevicesTokens(
 idUserDevice VARCHAR(16) PRIMARY KEY,
 token NVARCHAR(300) UNIQUE,
-idUser INT NOT NULL FOREIGN KEY (idUser) REFERENCES Users(idUser) ON DELETE CASCADE,
+idUser INT NOT NULL FOREIGN KEY (idUser) REFERENCES Users(id) ON DELETE CASCADE,
 created DATETIME NOT NULL DEFAULT GETDATE(),
 lastModified DATETIME
 )
@@ -118,7 +118,7 @@ idDevice VARCHAR(25) NOT NULL FOREIGN KEY (idDevice) REFERENCES Devices(idDevice
 
 CREATE TABLE Alerts_Users(
 idAlert INT FOREIGN KEY (idAlert) REFERENCES Alerts(id) ON DELETE CASCADE,
-idUser INT FOREIGN KEY (idUser) REFERENCES Users(idUser) ON DELETE CASCADE,
+idUser INT FOREIGN KEY (idUser) REFERENCES Users(id) ON DELETE CASCADE,
 seen BIT NOT NULL DEFAULT 0,
 PRIMARY KEY(idAlert,idUser)
 )
@@ -126,69 +126,17 @@ PRIMARY KEY(idAlert,idUser)
 GO
 
 
-CREATE OR ALTER  VIEW Entities AS
-select idUser as code,username as entity,email as correspondence,password as entityKey,role as responsability,joined as created from Users;
-
-GO
-
-CREATE OR ALTER  VIEW Plaques AS
-select idDevice as codePlaque, placeName as place,created as inserted from Devices;
-
-GO
-
-CREATE OR ALTER VIEW Entities_Plaques AS
-select idUser as codeEntity,idDevice as codePlaque,role as responsability,joined as inserted from Users_Devices
-
-GO
-
-CREATE OR ALTER  VIEW Bowls AS
-select id as codeBowl,idDevice as idPlaque,height as limit from Tanks;
-GO
-
-CREATE OR ALTER  VIEW Vegetables AS
-select name as identification,image as photo,humidityMin as humidityLowest, humidityMax as humidityHighest from CropsTypes;
-
-GO
-
-CREATE OR ALTER  VIEW Lands AS
-select id as codeLand,idDevice as idPlaque,humidityMin as humidityLowest, humidityMax as humidityHighest,type as category,amountPlants as amountSowns,indoor as inside,
-image as capture from Plantations;
-
-GO
-
-CREATE OR ALTER  VIEW LiquidBowlRecords AS
-select id as codeLiquidBowl,percentege as measure,datetimeLog as moment,idTank as idBowl,idDevice as idPlaque from WaterTankLogs;
-GO
-
-CREATE OR ALTER VIEW HumidityLandRecords AS
-select id as codeHumidityLand,percentege as measure,datetimeLog as moment,weatherData as ambientData,idPlantation as idLand,idDevice as idPlaque 
-from HumidityPlantationLogs;
-GO
-
-CREATE OR ALTER VIEW PlantationWateringRecords AS
-select id as codeWaterPlant,
-datetimeStart as momentStart,datetimeEnd as momentEnd,type as category,state as mood,levelTankBefore as prevMeasureBowl,
-levelTankAfter as postMeasureBowl,humidityBefore as prevHumidity,humidityAfter as postHumidity,idTank as idBowl, 
-idPlantation as idLand,idDevice as idPlaque from WaterPlantationLogs;
-GO
-
-CREATE OR ALTER VIEW Notifications AS
-select id as code,title as heading,message as text,type as category,datetimeAlert as momentAlert,idDevice as idPlaque from Alerts;
-GO
-
-CREATE OR ALTER VIEW Notifications_Entities AS
-select idAlert as codeNotification, idUser as codeEntity,seen as observed from Alerts_Users;
-GO
-
-CREATE OR ALTER VIEW IdentificationUserDevices AS
-select idUserDevice as code,token as mark,idUser as codeEntity,created as inserted,lastModified as lastUpdated from UserDevicesTokens 
-
-GO
-
 ------------------------------------------------------------Users--------------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddUser @username VARCHAR(15),@email VARCHAR(30),@password VARCHAR(60),@role VARCHAR(13)='Cliente' AS
 BEGIN
+
+
+IF EXISTS(select * from Users where username=@username)
+BEGIN
+RAISERROR('Nombre de usuario ya en uso',16,1)
+RETURN
+END 
 
 BEGIN TRY
 
@@ -210,9 +158,20 @@ GO
 CREATE OR ALTER PROCEDURE UpdateUser @idUser INT,@username VARCHAR(15),@email VARCHAR(30),@password VARCHAR(60),@role VARCHAR(13)='Cliente' AS
 BEGIN
 
-BEGIN TRY
+IF NOT EXISTS(select * from Users where id=@idUser)
+BEGIN
+RAISERROR('Usuario no encontrado',16,1)
+RETURN
+END 
 
-Update Users set username=@username,email=@email,password=@password,role=@role where idUser=@idUser
+IF EXISTS(select * from Users where username=@username and id!=@idUser)
+BEGIN
+RAISERROR('Nombre de usuario ya en uso',16,1)
+RETURN
+END 
+
+BEGIN TRY
+Update Users set username=@username,email=@email,password=@password,role=@role where id=@idUser
 
 END TRY
 
@@ -226,45 +185,19 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE UserByUsername @username VARCHAR(15) AS
-BEGIN
 
-select * from Entities where entity=@username
-END 
-
-GO
-
-CREATE OR ALTER PROCEDURE UserByEmail @email VARCHAR(30) AS
-BEGIN
-
-select code,entity,correspondence,responsability,created from Entities where correspondence=@email
-END 
-
-GO
-
-CREATE OR ALTER PROCEDURE UserById @code INT AS
-BEGIN
-
-select code,entity,correspondence,responsability,created from Entities where code=@code	
-END 
-
-GO
-
-CREATE OR ALTER PROCEDURE UsersByText @text VARCHAR(30) AS
-BEGIN
-
-select TOP 5 code,entity,correspondence,responsability,created from Entities where entity LIKE '%'+@text+'%' ORDER BY entity 	
-END 
-
-GO
-
-
-  
 ------------------------------------------------------------Devices--------------------------------------------------------------
 CREATE OR ALTER PROCEDURE AddDevice @idDevice VARCHAR(25), @placeName VARCHAR(15) AS
 BEGIN
 
 BEGIN TRY 
+
+IF EXISTS(select * from Devices where idDevice=@idDevice)
+BEGIN
+RAISERROR('Dispositivo de riego con este ID ya existente',16,1)
+RETURN
+END 
+
 INSERT INTO Devices(idDevice,placeName) Values(@idDevice,@placeName)
 
 RETURN IDENT_CURRENT('Devices')
@@ -305,6 +238,12 @@ GO
 CREATE OR ALTER PROCEDURE UpdateDevice @placeName VARCHAR(15),@idDevice VARCHAR(25) AS
 BEGIN
 
+IF NOT EXISTS (select * from Devices where idDevice=@idDevice )
+BEGIN
+RAISERROR('Dispositivo no encontado',16,1)
+RETURN
+END 
+
 BEGIN TRY
 
 UPDATE Devices set placeName=@placeName where idDevice=@idDevice 
@@ -319,19 +258,28 @@ END
 
 GO
 
-
-CREATE OR ALTER PROCEDURE DeviceById @code VARCHAR(25) AS
-BEGIN
-
-select * from Plaques where codePlaque=@code
-
-END 
-
-GO
 ------------------------------------------------------------Users_Devices--------------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddUserDevice @idUser INT,@idDevice VARCHAR(25),@role VARCHAR(13) AS
 BEGIN
+
+IF NOT EXISTS(select * From Devices where idDevice=@idDevice)
+BEGIN
+RAISERROR('Dispositivo de riego no encontrado',16,1)
+RETURN
+END 
+
+IF NOT EXISTS(select * From Users where id=@idUser)
+BEGIN
+RAISERROR('Usuario no encontrado',16,1)
+RETURN
+END 
+
+IF EXISTS(select * From Users_Devices where idDevice=@idDevice and idUser=@idUser)
+BEGIN
+RAISERROR('Usuario ya ha sido vinculado a este dispositivo de riego',16,1)
+RETURN
+END 
 
 BEGIN TRY 
 
@@ -350,6 +298,19 @@ GO
 
 CREATE OR ALTER PROCEDURE UpdateUserDevice @idUser INT,@idDevice VARCHAR(25),@role VARCHAR(13) AS
 BEGIN
+
+
+IF NOT EXISTS(select * From Devices where idDevice=@idDevice)
+BEGIN
+RAISERROR('Dispositivo de riego no encontrado',16,1)
+RETURN
+END 
+
+IF NOT EXISTS(select * From Users where id=@idUser)
+BEGIN
+RAISERROR('Usuario no encontrado',16,1)
+RETURN
+END 
 
 BEGIN TRY 
 UPDATE Users_Devices SET role=@role where idDevice=@idDevice and idUser=@idUser
@@ -387,22 +348,21 @@ END
 
 GO
 
-
-CREATE OR ALTER PROCEDURE DevicesOfUser @codeEntity VARCHAR(25) AS
-
-select * from Entities_Plaques where codeEntity=@codeEntity
-
-GO
-
-CREATE OR ALTER PROCEDURE UsersByIdDevice @codePlaque VARCHAR(25) AS
-
-select * from Entities_Plaques where codePlaque=@codePlaque
-
-GO
-
 ------------------------------------------------------------Tanks--------------------------------------------------------------
 CREATE OR ALTER PROCEDURE AddTank @id INT,@idDevice VARCHAR(25),@height DECIMAL(4,1) AS
 BEGIN
+
+IF NOT EXISTS(select * from Devices where idDevice=@idDevice)
+BEGIN
+RAISERROR('Dispositivo no encontrado',16,1)
+RETURN
+END
+
+IF EXISTS(select * from Tanks where id=@id and idDevice=@idDevice)
+BEGIN
+RAISERROR('Ya existe un tanque con este numero en el dispositivo de riego',16,1)
+RETURN
+END
 
 BEGIN TRY
 INSERT INTO Tanks(id,idDevice,height) Values(@id,@idDevice,@height)
@@ -417,11 +377,10 @@ END
 
 GO
 
-
 CREATE OR ALTER PROCEDURE DeleteTank @id INT, @idDevice VARCHAR(25) AS
 BEGIN
 
-IF NOT EXISTS(select * from Tanks where id=@id)
+IF NOT EXISTS(select * from Tanks where id=@id and idDevice=@idDevice)
 BEGIN
 RAISERROR('Tanque no encontrado',16,1)
 RETURN
@@ -446,6 +405,12 @@ GO
 CREATE OR ALTER PROCEDURE UpdateTank @id INT,@idDevice VARCHAR(25), @height DECIMAL(4,1) AS
 BEGIN
 
+IF NOT EXISTS(select * from Tanks where id=@id and idDevice=@idDevice)
+BEGIN
+RAISERROR('Tanque no encontrado',16,1)
+RETURN
+END 
+
 BEGIN TRY
 UPDATE Tanks set height=@height where id=@id and idDevice=@idDevice
 END TRY
@@ -459,36 +424,21 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE AllTanksByDevice @codePlaque VARCHAR(25) AS 
-BEGIN
-
-select * from Bowls where idPlaque=@codePlaque;
-
-END
-
-GO
-
-
-CREATE OR ALTER PROCEDURE TankByIdAndDevice @code INT,@codePlaque VARCHAR(25) AS 
-BEGIN
-select * from Bowls where codeBowl=@code and idPlaque=@codePlaque;
-END
-
-GO
 
 ----------------------------------------------------CropsTypes-------------------------------------------------------
 
-CREATE OR ALTER PROCEDURE AddCropType
-    @name VARCHAR(30),
-    @image VARCHAR(100),
-    @humidityMin INT,
-    @humidityMax INT
-AS
+CREATE OR ALTER PROCEDURE AddCropType @name VARCHAR(30),@image VARCHAR(100),@humidityMin INT, @humidityMax INT AS
 BEGIN
+
+    IF EXISTS(SELECT * FROM CropsTypes where name=@name)
+    BEGIN
+        RAISERROR('Nombre de cultivo ya en uso',16,1)
+        RETURN
+    END
+
     BEGIN TRY
        
-        INSERT INTO CropsTypes(name,image,humidityMin,humidityMax)
-        VALUES(@name,@image,@humidityMin,@humidityMax)
+        INSERT INTO CropsTypes(name,image,humidityMin,humidityMax) VALUES(@name,@image,@humidityMin,@humidityMax)
       
     END TRY
     BEGIN CATCH
@@ -500,20 +450,18 @@ END
 GO
 
 
-CREATE OR ALTER PROCEDURE UpdateCropType
-    @name VARCHAR(30),
-     @image VARCHAR(100),
-    @humidityMin INT,
-    @humidityMax INT
-AS
+CREATE OR ALTER PROCEDURE UpdateCropType @name VARCHAR(30),@image VARCHAR(100),@humidityMin INT,@humidityMax INT AS
 BEGIN
+
+ IF NOT EXISTS(SELECT * FROM CropsTypes where name=@name)
+    BEGIN
+        RAISERROR('Tipo de cultivo con este nombre no encontrado',16,1)
+        RETURN
+    END
+
     BEGIN TRY
-    
-        UPDATE CropsTypes
-        SET image = @image,
-            humidityMin = @humidityMin,
-            humidityMax = @humidityMax
-            WHERE name = @name
+   
+        UPDATE CropsTypes SET image = @image,humidityMin = @humidityMin,humidityMax = @humidityMax WHERE name = @name
 
     END TRY
     BEGIN CATCH
@@ -526,7 +474,8 @@ GO
 
 CREATE OR ALTER PROCEDURE DeleteCropType @name VARCHAR(30) AS
 BEGIN
-  IF NOT EXISTS(SELECT * FROM CropsTypes where name=@name)
+
+ IF NOT EXISTS(SELECT * FROM CropsTypes where name=@name)
     BEGIN
         RAISERROR('Tipo de cultivo con este nombre no encontrado',16,1)
         RETURN
@@ -542,18 +491,29 @@ BEGIN
 	END
 
 GO
-
-CREATE OR ALTER PROCEDURE AllCropsTypes AS
-BEGIN
-select * from Vegetables ORDER BY identification DESC;
-END
-
-GO
 ------------------------------------------------------------Plants--------------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddPlantation @id INT, @idDevice VARCHAR(25),@type VARCHAR(30),@humidityMin INT,@humidityMax INT,@indoor BIT,
 @amountPlants INT,@image VARCHAR(100)=null AS
 BEGIN
+
+IF NOT EXISTS(select * from CropsTypes where name=@type)
+BEGIN
+RAISERROR('Tipo de cultivo no encontrado',16,1)
+RETURN
+END
+
+IF NOT EXISTS(select * from Devices where idDevice=@idDevice)
+BEGIN
+RAISERROR('Dispositivo no encontrado',16,1)
+RETURN
+END 
+
+IF EXISTS(select * from Plantations where id=@id and idDevice=@idDevice)
+BEGIN
+RAISERROR('Numero de plantacion ya existente',16,1)
+RETURN
+END
 
 BEGIN TRY
 INSERT INTO Plantations(id,idDevice,type,humidityMin,humidityMax,amountPlants,indoor,image) 
@@ -572,6 +532,18 @@ GO
 CREATE OR ALTER PROCEDURE UpdatePlantation @id INT,@idDevice VARCHAR(25),@type VARCHAR(30),@humidityMin INT,@humidityMax INT,@amountPlants INT,@indoor BIT,
 @image VARCHAR(100)=null AS
 BEGIN
+
+IF NOT EXISTS(select * from Plantations where idDevice=@idDevice and id=@id)
+BEGIN
+RAISERROR('Plantacion no encontrada',16,1)
+RETURN
+END
+
+IF NOT EXISTS(select * from CropsTypes where name=@type)
+BEGIN
+RAISERROR('Tipo de cultivo no encontrado',16,1)
+RETURN
+END
 
 BEGIN TRY
 Update Plantations set type=@type,humidityMin=@humidityMin,humidityMax=@humidityMax,amountPlants=@amountPlants,indoor=@indoor,image=@image 
@@ -593,7 +565,7 @@ BEGIN
 
 IF NOT EXISTS(select * from Plantations where id=@id and idDevice=@idDevice)
 BEGIN
-RAISERROR('Planta no encontrada',16,1)
+RAISERROR('Plantacion no encontrada',16,1)
 RETURN
 END 
 
@@ -604,7 +576,7 @@ END TRY
 BEGIN CATCH
 IF (@@ERROR<>0)
 BEGIN
-RAISERROR('Error inesperado al eliminar planta',16,1)
+RAISERROR('Error inesperado al eliminar plantacion',16,1)
 RETURN
 END 
 END CATCH
@@ -612,18 +584,16 @@ END CATCH
 END
 
 GO
-
-CREATE OR ALTER PROCEDURE AllPlantationsByDevice @codePlaque VARCHAR(25) AS 
-BEGIN
-select * from Lands where idPlaque=@codePlaque;
-END
-
-GO
-
 ------------------------------------------------------------WaterTankLogs----------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddWaterTankLog @percentege DECIMAL(4,1),@idTank INT,@idDevice VARCHAR(25) AS
 BEGIN
+
+  IF NOT EXISTS(SELECT * FROM Tanks WHERE id=@idTank and idDevice=@idDevice)
+    BEGIN
+        RAISERROR('Tanque no encontrado',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 INSERT INTO WaterTankLogs(percentege,idTank,idDevice) VALUES(@percentege,@idTank,@idDevice)
@@ -638,25 +608,16 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE WaterTankLogsLastWeek @idBowl INT,@codePlaque VARCHAR(25) AS
-BEGIN
-
-DECLARE @dateStartWeek DATETIME 
-DECLARE @dateEndWeek DATETIME 
-
-select @dateStartWeek= DATEADD (weekday,-(DATEPART(WEEKDAY,GETDATE())-1), GETDATE())
-select @dateEndWeek= DATEADD (weekday,7-DATEPART(WEEKDAY,GETDATE()), GETDATE())
-
-select * from LiquidBowlRecords where idBowl=@idBowl and idPlaque=@codePlaque and 
-CAST(moment AS DATE)>=CAST(@dateStartWeek AS DATE) and CAST(moment AS DATE)<=CAST(@dateEndWeek AS DATE)
-END
-
-GO
-
 ------------------------------------------------------------HumidityPlantLogs-------------------------------------------------------
 
-CREATE OR ALTER PROCEDURE AddHumidityPlantLog @percentege INT,@weatherData NVARCHAR(300),@idPlantation INT,@idDevice VARCHAR(25) AS
+CREATE OR ALTER PROCEDURE AddHumidityPlantationLog @percentege INT,@weatherData NVARCHAR(300),@idPlantation INT,@idDevice VARCHAR(25) AS
 BEGIN
+
+  IF NOT EXISTS(SELECT * FROM Plantations WHERE id=@idPlantation AND idDevice=@idDevice)
+    BEGIN
+        RAISERROR('Plantacion no encontrada',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 INSERT INTO HumidityPlantationLogs(percentege,weatherData,idPlantation,idDevice) VALUES(@percentege,@weatherData,@idPlantation,@idDevice)
@@ -667,10 +628,9 @@ RAISERROR(@error,16,1)
 END CATCH
 
 END
-
 GO
 
-CREATE OR ALTER PROCEDURE HumidityPlantationLogsLastWeek @idLand INT,@codePlaque VARCHAR(25)AS
+CREATE OR ALTER PROCEDURE HumidityPlantationLogsLastWeek @idPlantation INT,@idDevice VARCHAR(25)AS
 BEGIN
 
 DECLARE @dateStartWeek DATETIME 
@@ -679,16 +639,29 @@ DECLARE @dateEndWeek DATETIME
 select @dateStartWeek= DATEADD (weekday,-(DATEPART(WEEKDAY,GETDATE())-1), GETDATE())
 select @dateEndWeek= DATEADD (weekday,7-DATEPART(WEEKDAY,GETDATE()), GETDATE())
 
-select * from HumidityLandRecords where idLand=@idLand and idPlaque=@codePlaque and 
-CAST(moment AS DATE)>=CAST(@dateStartWeek AS DATE) and CAST(moment AS DATE)<=CAST(@dateEndWeek AS DATE)
+select * from HumidityPlantationLogs where idPlantation=@idPlantation and idDevice=@idDevice and 
+CAST(datetimeLog AS DATE)>=CAST(@dateStartWeek AS DATE) and CAST(datetimeLog AS DATE)<=CAST(@dateEndWeek AS DATE)
 END
 
 GO
 
 --------------------------------------------------------------WaterPlants-------------------------------------------------------------------
 
-CREATE OR ALTER PROCEDURE AddWaterPlantationLog @type VARCHAR(10),@levelTankBefore INT,@humidityBefore INT,@idTank INT,@idPlantation INT,@idDevice VARCHAR(25) AS
+CREATE OR ALTER PROCEDURE AddWaterPlantationLog @type VARCHAR(10),@levelTankBefore INT,
+@humidityBefore INT,@idTank INT,@idPlantation INT,@idDevice VARCHAR(25) AS
 BEGIN
+
+  IF NOT EXISTS(SELECT * FROM Tanks WHERE id=@idTank AND idDevice=@idDevice)
+    BEGIN
+        RAISERROR('Tanque no encontrado',16,1)
+        RETURN
+    END
+
+  IF NOT EXISTS(SELECT * FROM Plantations WHERE id=@idPlantation AND idDevice=@idDevice)
+    BEGIN
+        RAISERROR('Plantacion no encontrada',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 
@@ -709,8 +682,13 @@ GO
 
 
 CREATE OR ALTER PROCEDURE UpdateWaterPlantationLogFinished @id INT,@state VARCHAR(15),@levelTankAfter DECIMAL(4,1),@humidityAfter INT AS 
-
 BEGIN
+ 
+ IF NOT EXISTS(SELECT * FROM WaterPlantationLogs WHERE id =@id)
+    BEGIN
+        RAISERROR('Registro de riego no encontrado',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 UPDATE WaterPlantationLogs set datetimeEnd=GETDATE(),state=@state,levelTankAfter=@levelTankAfter,humidityAfter=@humidityAfter where id=@id
@@ -725,48 +703,26 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE LastWaterPlantationLog @idBowl INT,@idLand INT,@codePlaque VARCHAR(25) AS
+CREATE OR ALTER PROCEDURE RecordWaterPlantationOffset @idTank INT,@idPlantation INT,@idDevice VARCHAR(25),@offset INT AS
 BEGIN
 
-select TOP 1 * from PlantationWateringRecords where momentEnd is not null and idBowl=@idBowl and idLand=@idLand and idPlaque=@codePlaque 
-ORDER BY momentStart
-
+select * from WaterPlantationLogs where datetimeEnd is not null and idTank=@idTank and idPlantation=@idPlantation and idDevice=@idDevice 
+ORDER BY datetimeStart OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY
 END
 
 GO
 
-CREATE OR ALTER PROCEDURE AmountLogsWaterPlantation @idBowl INT,@idLand INT,@codePlaque VARCHAR(25) AS
-BEGIN
-
-select COUNT(*) as amount from PlantationWateringRecords where momentEnd is not null and idBowl=@idBowl and idLand=@idLand and idPlaque=@codePlaque 
-
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE RecordWaterPlantationOffset @idBowl INT,@idLand INT,@codePlaque VARCHAR(25),@offset INT AS
-BEGIN
-
-select * from PlantationWateringRecords where  momentEnd is not null and idBowl=@idBowl and idLand=@idLand and idPlaque=@codePlaque 
-ORDER BY momentStart OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE WaterPlantationMostNearlyToWaterTank @codePlaque VARCHAR(25),@idBowl INT,@measureBowl DECIMAL(4,1) ,@momentWaterTank DATETIME AS
-BEGIN
-
-select TOP 1 * from PlantationWateringRecords where idBowl=@idBowl and idPlaque=@codePlaque and postMeasureBowl=@measureBowl
-and momentStart<=@momentWaterTank ORDER BY momentStart DESC
-
-END
-
-GO
 
 --------------------------------------------------------------Alerts-------------------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddAlert @title VARCHAR(50), @message VARCHAR(60),@type VARCHAR(11),@idDevice VARCHAR(25) AS 
 BEGIN
+
+  IF NOT EXISTS (SELECT * FROM Devices where idDevice=@idDevice)
+    BEGIN
+        RAISERROR('Dispositivo no encontrado',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 INSERT INTO Alerts(title,message,type,idDevice) VALUES(@title,@message,@type,@idDevice)
@@ -784,18 +740,17 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE AlertById @code INT AS 
-BEGIN
-
-select * from Notifications where code=@code;
-   
-END
-GO
-
 CREATE OR ALTER PROCEDURE DeleteAlert @idAlert INT AS 
 BEGIN
 
-delete from Alerts where id=@idAlert;
+IF NOT EXISTS (SELECT * FROM Alerts where id=@idAlert)
+    BEGIN
+        RAISERROR('Alerta no encontrada',16,1)
+        RETURN
+    END
+
+
+DELETE FROM Alerts WHERE id=@idAlert;
    
 END
 GO
@@ -804,6 +759,18 @@ GO
 
 CREATE OR ALTER PROCEDURE AddUserOfAlert @idAlert INT,@idUser INT, @seen BIT AS 
 BEGIN
+
+IF NOT EXISTS (SELECT * FROM Alerts where id=@idAlert)
+    BEGIN
+        RAISERROR('Alerta no encontrada',16,1)
+        RETURN
+    END
+
+   IF NOT EXISTS (SELECT * FROM Users where id=@idUser)
+    BEGIN
+        RAISERROR('Usuario no encontrado',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 INSERT INTO Alerts_Users(idAlert,idUser,seen) VALUES(@idAlert,@idUser,@seen)
@@ -821,6 +788,12 @@ GO
 CREATE OR ALTER PROCEDURE UpdateAlertUserState @idAlert INT ,@idUser INT,@seen BIT AS 
 BEGIN
 
+ IF NOT EXISTS (SELECT * FROM Alerts_Users WHERE idAlert = @idAlert and idUser=@idUser)
+    BEGIN
+        RAISERROR('Alerta no encontrada',16,1)
+        RETURN
+    END
+
 BEGIN TRY
 Update Alerts_Users set seen=@seen where idAlert=@idAlert and idUser=@idUser
 END TRY
@@ -832,30 +805,13 @@ END CATCH
 
 END
 
-GO
-
-CREATE OR ALTER PROCEDURE UsersOfAlert @codeNotification INT AS 
-BEGIN
-select * from Notifications_Entities where codeNotification=@codeNotification
-END
 
 GO
-
-CREATE OR ALTER PROCEDURE AmountAlertsByUserAndDevice @codePlaque VARCHAR(25) ,@codeEntity INT AS 
+CREATE OR ALTER PROCEDURE AlertsByUserAndDeviceOffset @offset INT,@idDevice VARCHAR(25),@idUser INT AS 
 BEGIN
 
-select COUNT(*) as amount from Notifications_Entities NE INNER JOIN Notifications N ON N.code=NE.codeNotification 
-where NE.codeEntity=@codeEntity and N.idPlaque=@codePlaque;
-
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE AlertsByUserAndDeviceOffset @offset INT,@codePlaque VARCHAR(25),@codeEntity INT AS 
-BEGIN
-
-select N.* from Notifications_Entities NE INNER JOIN Notifications N ON N.code=NE.codeNotification 
-where NE.codeEntity=@codeEntity and N.idPlaque=@codePlaque ORDER BY momentAlert DESC OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY;
+select A.* from Alerts_Users AU INNER JOIN Alerts A ON A.id=AU.idAlert 
+where AU.idUser=@idUser and A.idDevice=@idDevice ORDER BY datetimeAlert DESC OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY;
    
 END
 GO
@@ -864,6 +820,18 @@ GO
 
 CREATE OR ALTER PROCEDURE AddUserDeviceToken @idUserDevice VARCHAR(16),@idUser INT,@token NVARCHAR(300) AS
 BEGIN
+
+ IF NOT EXISTS (SELECT * FROM Users where id=@idUser)
+    BEGIN
+        RAISERROR('Usuario no encontrado',16,1)
+        RETURN
+    END
+
+    IF EXISTS (SELECT * FROM UserDevicesTokens where token=@token)
+    BEGIN
+        RAISERROR('Token ya existente',16,1)
+        RETURN
+    END
 
 BEGIN TRY
 
@@ -883,6 +851,19 @@ GO
 CREATE OR ALTER PROCEDURE UpdateUserDeviceToken @idUserDevice INT,@token NVARCHAR(300) AS
 BEGIN
 
+  IF NOT EXISTS (SELECT * FROM UserDevicesTokens where idUserDevice=@idUserDevice)
+    BEGIN
+        RAISERROR('No se encontro el token de dispositivo movil',16,1)
+        RETURN
+    END
+
+    IF EXISTS (SELECT * FROM UserDevicesTokens where token=@token and idUserDevice!=@idUserDevice)
+    BEGIN
+        RAISERROR('Token ya existente',16,1)
+        RETURN
+    END
+
+
 BEGIN TRY
 
 UPDATE UserDevicesTokens set token=@token where idUserDevice=@idUserDevice
@@ -898,33 +879,10 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE UserDeviceTokenById @code VARCHAR(16) AS 
-BEGIN
-
-select * from IdentificationUserDevices where code=@code
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE UserDevicesTokensByUser @codeEntity INT AS 
-BEGIN
-
-select * from IdentificationUserDevices where codeEntity=@codeEntity
-
-END
-
-GO
-
 ----------------------------------------------------------------------------TRIGGERS----------------------------------------------------------------------------
 ----------------------------------------------------User----------------------------------------------------------------
 CREATE OR ALTER TRIGGER ValidAddUser ON Users INSTEAD OF INSERT AS
 BEGIN
-
-IF EXISTS(select * from Users where username=(select username from inserted))
-BEGIN
-RAISERROR('Nombre de usuario ya en uso',16,1)
-RETURN
-END 
 
 IF((select email from inserted) NOT LIKE '%@%.%')
 BEGIN
@@ -951,6 +909,7 @@ END
 
 GO
 
+
 CREATE OR ALTER TRIGGER ValidUpdateUser ON Users INSTEAD OF UPDATE AS
 BEGIN
 
@@ -961,7 +920,7 @@ DECLARE @passwordInserted VARCHAR(60)
 DECLARE @roleInserted VARCHAR(13)
 
 select @emailInserted=email,@usernameInserted=username,@passwordInserted=password,@roleInserted=role from inserted
-select @idUser=idUser from deleted
+select @idUser=id from deleted
 
 IF (@emailInserted NOT LIKE '%@%.%')
 BEGIN
@@ -975,26 +934,13 @@ RAISERROR('Rol no valido',16,1)
 RETURN
 END 
 
-
-IF NOT EXISTS(select * from Users where idUser=@idUser)
-BEGIN
-RAISERROR('Usuario no encontrado',16,1)
-RETURN
-END 
-
-IF EXISTS(select * from Users where username=@usernameInserted and idUser!=@idUser)
-BEGIN
-RAISERROR('Nombre de usuario ya en uso',16,1)
-RETURN
-END 
-
-IF EXISTS(select * from Users where email=@emailInserted and idUser!=@idUser)
+IF EXISTS(select * from Users where email=@emailInserted and id!=@idUser)
 BEGIN
 RAISERROR('Correo ya en uso',16,1)
 RETURN
 END 
 
-UPDATE Users set username=@usernameInserted,email=@emailInserted,password=@passwordInserted
+UPDATE Users set username=@usernameInserted,email=@emailInserted,password=@passwordInserted where id=@idUser
 
 END
 
@@ -1004,12 +950,6 @@ GO
 
 CREATE OR ALTER TRIGGER ValidAddDevice ON Devices INSTEAD OF INSERT AS
 BEGIN
-
-IF EXISTS(select * from Devices where idDevice=(select idDevice from inserted))
-BEGIN
-RAISERROR('Dispositivo de riego con este ID ya existente',16,1)
-RETURN
-END 
 
 INSERT INTO Devices(idDevice,placeName) select idDevice,placeName from inserted
 
@@ -1034,24 +974,6 @@ BEGIN
 IF(select role from inserted) NOT IN ('Operador','Lector')
 BEGIN
 RAISERROR('Rol no valido',16,1)
-RETURN
-END 
-
-IF NOT EXISTS(select * From Devices where idDevice=(select idDevice from inserted))
-BEGIN
-RAISERROR('Dispositivo de riego no encontrado',16,1)
-RETURN
-END 
-
-IF NOT EXISTS(select * From Users where idUser=(select idUser from inserted))
-BEGIN
-RAISERROR('Usuario no encontrado',16,1)
-RETURN
-END 
-
-IF EXISTS(select * From Users_Devices where idDevice=(select idDevice from inserted) and idUser=(select idUser from inserted))
-BEGIN
-RAISERROR('Usuario ya ha sido vinculado a este dispositivo de riego',16,1)
 RETURN
 END 
 
@@ -1106,18 +1028,6 @@ RAISERROR('Altura del tanque debe estar entre 15 y 800 CM',16,1)
 RETURN
 END
 
-IF NOT EXISTS(select * from Devices where idDevice=(select idDevice from inserted))
-BEGIN
-RAISERROR('Dispositivo no encontrado',16,1)
-RETURN
-END
-
-IF EXISTS(select * from Tanks where id=(select id from inserted) and idDevice=(select idDevice from inserted))
-BEGIN
-RAISERROR('Ya existe un tanque con este numero en el dispositivo de riego',16,1)
-RETURN
-END
-
 INSERT INTO Tanks(id,idDevice,height) (select id,idDevice,height from inserted)
 
 END
@@ -1129,12 +1039,6 @@ BEGIN
 IF((select height from inserted)<15 OR (select height from inserted)>800)
 BEGIN
 RAISERROR('Altura del tanque debe estar entre 15 y 800 CM',16,1)
-RETURN
-END
-
-IF NOT EXISTS(select * from Tanks where idDevice=(select idDevice from deleted) and id=(select id from deleted))
-BEGIN
-RAISERROR('Tanque no encontrado',16,1)
 RETURN
 END
 
@@ -1163,17 +1067,9 @@ BEGIN
         RETURN
     END
 
-    -- humidityMin <= humidityMax
     IF EXISTS(SELECT * FROM inserted WHERE humidityMin > humidityMax)
     BEGIN
         RAISERROR('El umbral mínimo de humedad no puede ser mayor que el máximo',16,1)
-        RETURN
-    END
-
-    -- Unicidad del nombre
-    IF EXISTS(SELECT * FROM CropsTypes where name=(select name from inserted))
-    BEGIN
-        RAISERROR('Nombre de cultivo ya en uso',16,1)
         RETURN
     END
 
@@ -1206,17 +1102,8 @@ BEGIN
         RETURN
     END
 
-     IF NOT EXISTS(SELECT * FROM CropsTypes where name=(SELECT name FROM deleted))
-    BEGIN
-        RAISERROR('Tipo de cultivo con este nombre no encontrado',16,1)
-        RETURN
-    END
-
-    UPDATE CropsTypes
-    SET image = (SELECT image FROM inserted),
-        humidityMin = (SELECT humidityMin FROM inserted),
-        humidityMax = (SELECT humidityMax FROM inserted)
-    WHERE name = (SELECT name FROM deleted)
+    UPDATE CropsTypes SET image = (SELECT image FROM inserted),humidityMin=(SELECT humidityMin FROM inserted),
+	humidityMax =(SELECT humidityMax FROM inserted) WHERE name = (SELECT name FROM deleted)
 
     IF (@@ERROR <> 0)
     BEGIN
@@ -1242,13 +1129,6 @@ RAISERROR('Numero de plantacion debe ser mayor a cero',16,1)
 RETURN
 END
 
-IF NOT EXISTS(select * from  CropsTypes where name=(select type from inserted))
-BEGIN
-RAISERROR('Tipo de cultivo no encontrado',16,1)
-RETURN
-END
-
-
 IF((select humidityMin from inserted)<0 OR (select humidityMin from inserted)>100)
 BEGIN
 RAISERROR('Humedad minima debes estar entre o 100',16,1)
@@ -1260,19 +1140,12 @@ BEGIN
 RAISERROR('Humedad maxima debes estar entre o 100',16,1)
 RETURN
 END
-
-
 IF((select amountPlants from inserted)<=0)
 BEGIN
 RAISERROR('Debe haber al menos una planta sembrada',16,1)
 RETURN
 END
 
-IF NOT EXISTS(select * from Devices where idDevice=(select idDevice from inserted))
-BEGIN
-RAISERROR('Dispositivo no encontrado',16,1)
-RETURN
-END 
 
 INSERT INTO Plantations(id,humidityMin,humidityMax,indoor,type,amountPlants,image,idDevice) 
 (select id,humidityMin,humidityMax,indoor,type,amountPlants,image,idDevice from inserted)
@@ -1309,26 +1182,13 @@ RAISERROR('Debe haber al menos una planta sembrada',16,1)
 RETURN
 END
 
-IF NOT EXISTS(select * from  CropsTypes where name=(select type from inserted))
-BEGIN
-RAISERROR('Tipo de cultivo no encontrado',16,1)
-RETURN
-END
-
-
-IF NOT EXISTS(select * from Plantations where id=(select id from deleted) and idDevice=(select idDevice from deleted))
-BEGIN
-RAISERROR('Planta no encontrada',16,1)
-RETURN
-END 
-
 Update Plantations set humidityMin=(select humidityMin from inserted),humidityMax=(select humidityMax from inserted),
 indoor=(select indoor from inserted),type=(select type from inserted),amountPlants=(select amountPlants from inserted),
 image=(select image from inserted) where id=(select id from deleted) and idDevice=(select idDevice from deleted)
 
  IF (@@ERROR <> 0)
     BEGIN
-        RAISERROR('Error inesperado al actualizar datos de la planta',16,1)
+        RAISERROR('Error inesperado al actualizar datos de la plantacion',16,1)
         RETURN
     END
 
@@ -1348,12 +1208,6 @@ BEGIN
         RETURN
     END
 
-    IF NOT EXISTS(SELECT * FROM Tanks WHERE id=(select idTank from inserted) and idDevice=(select idDevice from inserted))
-    BEGIN
-        RAISERROR('Tanque no encontrado',16,1)
-        RETURN
-    END
-
     INSERT INTO WaterTankLogs(percentege, idTank, idDevice) SELECT percentege, idTank, idDevice FROM inserted
 
     IF (@@ERROR <> 0)
@@ -1365,25 +1219,12 @@ BEGIN
 END
 GO
 -------------------------------------------------------HumidityPlantLog------------------------------------------------------
-CREATE OR ALTER TRIGGER ValidAddHumidityPlantationLog
-ON HumidityPlantationLogs
-INSTEAD OF INSERT
-AS
+CREATE OR ALTER TRIGGER ValidAddHumidityPlantationLog ON HumidityPlantationLogs INSTEAD OF INSERT AS
 BEGIN
 
     IF EXISTS (SELECT * FROM inserted WHERE percentege < 0 OR percentege > 100)
     BEGIN
         RAISERROR('Porcentaje debe estar entre 0 y 100',16,1)
-        RETURN
-    END
-
-    IF NOT EXISTS(
-        SELECT * FROM Plantations
-        WHERE id = (SELECT idPlantation FROM inserted)
-          AND idDevice = (SELECT idDevice FROM inserted)
-    )
-    BEGIN
-        RAISERROR('Plantaacion no encontrada',16,1)
         RETURN
     END
 
@@ -1425,26 +1266,6 @@ BEGIN
         RETURN
     END
 
-    IF NOT EXISTS(
-        SELECT * FROM Tanks
-        WHERE id = (SELECT idTank FROM inserted)
-          AND idDevice = (SELECT idDevice FROM inserted)
-    )
-    BEGIN
-        RAISERROR('Tanque no encontrado',16,1)
-        RETURN
-    END
-
-    IF NOT EXISTS(
-        SELECT * FROM Plantations
-        WHERE id = (SELECT idPlantation FROM inserted)
-          AND idDevice = (SELECT idDevice FROM inserted)
-    )
-    BEGIN
-        RAISERROR('Plantacion no encontrada',16,1)
-        RETURN
-    END
-
     INSERT INTO WaterPlantationLogs(type, state, levelTankBefore, humidityBefore, idTank, idPlantation, idDevice)
     SELECT type, 'En curso', levelTankBefore, humidityBefore, idTank, idPlantation, idDevice
     FROM inserted
@@ -1458,55 +1279,29 @@ END
 GO
 
 
-CREATE OR ALTER TRIGGER ValidUpdateWaterPlantationLogFinished
-ON WaterPlantationLogs
-INSTEAD OF UPDATE
-AS
+CREATE OR ALTER TRIGGER ValidUpdateWaterPlantationLogFinished ON WaterPlantationLogs INSTEAD OF UPDATE AS
 BEGIN
 
-    IF NOT EXISTS(
-        SELECT * FROM WaterPlantationLogs
-        WHERE id = (SELECT id FROM deleted)
-    )
-    BEGIN
-        RAISERROR('Registro de riego no encontrado',16,1)
-        RETURN
-    END
-
-    IF EXISTS(
-        SELECT * FROM inserted
-        WHERE levelTankAfter < 0 OR levelTankAfter > 100
-    )
+    IF EXISTS(SELECT * FROM inserted WHERE levelTankAfter < 0 OR levelTankAfter > 100)
     BEGIN
         RAISERROR('Nivel del tanque debe estar enter 0 y 100',16,1)
         RETURN
     END
 
-    IF EXISTS(
-        SELECT * FROM inserted
-        WHERE humidityAfter < 0 OR humidityAfter > 100
-    )
+    IF EXISTS(SELECT * FROM inserted WHERE humidityAfter < 0 OR humidityAfter > 100)
     BEGIN
         RAISERROR('Humedad debe estar enter 0 y 100',16,1)
         RETURN
     END
 
-    IF EXISTS(
-        SELECT * FROM inserted
-        WHERE state NOT IN ('Completado','Fallido','En curso','Interrumpido')
-    )
+    IF EXISTS( SELECT * FROM inserted WHERE state NOT IN ('Completado','Fallido','En curso','Interrumpido'))
     BEGIN
         RAISERROR('Estado solo acepta los valores:Compleado - Fallido - Interrumpido - En curso',16,1)
         RETURN
     END
 
-    UPDATE WaterPlantationLogs
-    SET
-        datetimeEnd = GETDATE(),
-        state = (SELECT state FROM inserted),
-        levelTankAfter = (SELECT levelTankAfter FROM inserted),
-        humidityAfter = (SELECT humidityAfter FROM inserted)
-    WHERE id IN (SELECT id FROM deleted);
+    UPDATE WaterPlantationLogs SET datetimeEnd = GETDATE(),state = (SELECT state FROM inserted),levelTankAfter = (SELECT levelTankAfter FROM inserted),
+    humidityAfter = (SELECT humidityAfter FROM inserted) WHERE id IN (SELECT id FROM deleted);
 
     IF (@@ERROR <> 0)
     BEGIN
@@ -1516,28 +1311,14 @@ BEGIN
 END
 GO
 -------------------------------------------------------Alerts-----------------------------------------------------------------
-CREATE OR ALTER TRIGGER ValidAddAlert
-ON Alerts
-INSTEAD OF INSERT
-AS
+CREATE OR ALTER TRIGGER ValidAddAlert ON Alerts INSTEAD OF INSERT AS
 BEGIN
 
-   IF EXISTS(
-        SELECT *
-        FROM inserted where type NOT IN('Advertencia','Exito'))
+   IF EXISTS(SELECT * FROM inserted where type NOT IN('Advertencia','Exito'))
     BEGIN
         RAISERROR('Tipo de alerta solo acepta los valores, Advertencia o Exito',16,1)
         RETURN
     END
-
-    IF NOT EXISTS (
-        SELECT *
-        FROM Devices where idDevice=(select idDevice from inserted))
-    BEGIN
-        RAISERROR('Dispositivo no encontrado',16,1)
-        RETURN
-    END
-
 
     INSERT INTO Alerts(title,message,type,idDevice) SELECT title,message,type,idDevice FROM inserted
 
@@ -1551,28 +1332,9 @@ GO
 
 
 -------------------------------------------------------Alerts_Users-----------------------------------------------------------------
-CREATE OR ALTER TRIGGER ValidAddAlertUser
-ON Alerts_Users
-INSTEAD OF INSERT
+CREATE OR ALTER TRIGGER ValidAddAlertUser ON Alerts_Users INSTEAD OF INSERT
 AS
 BEGIN
-
-    IF NOT EXISTS (
-        SELECT *
-        FROM Alerts where id=(select idAlert from inserted))
-    BEGIN
-        RAISERROR('Alerta no encontrada',16,1)
-        RETURN
-    END
-
-   IF NOT EXISTS (
-        SELECT *
-        FROM Users where idUser=(select idUser from inserted))
-    BEGIN
-        RAISERROR('Usuario no encontrado',16,1)
-        RETURN
-    END
-
 
     INSERT INTO Alerts_Users(idAlert,idUser,seen) SELECT idAlert,idUser,seen FROM inserted
 
@@ -1585,21 +1347,9 @@ END
 GO
 
 
-CREATE OR ALTER TRIGGER ValidUpdateAlertUserStateToSeen
-ON Alerts_Users
-INSTEAD OF UPDATE
-AS
+CREATE OR ALTER TRIGGER ValidUpdateAlertUserStateToSeen ON Alerts_Users INSTEAD OF UPDATE AS
 BEGIN
    
-    IF NOT EXISTS (
-        SELECT * FROM Alerts_Users
-        WHERE idAlert = (SELECT idAlert FROM deleted) and idUser=(SELECT idUser FROM deleted)
-    )
-    BEGIN
-        RAISERROR('Alerta no encontrada',16,1)
-        RETURN
-    END
-
     UPDATE Alerts_Users SET seen =
     (SELECT seen FROM inserted)  WHERE idAlert = (SELECT idAlert FROM deleted) and idUser=(SELECT idUser FROM deleted)
 
@@ -1617,22 +1367,6 @@ CREATE OR ALTER TRIGGER ValidAddUserDeviceToken ON UserDevicesTokens INSTEAD OF 
 AS
 BEGIN
 
-    IF NOT EXISTS (
-        SELECT *
-        FROM Users where idUser=(select idUser from inserted))
-    BEGIN
-        RAISERROR('Usuario no encontrado',16,1)
-        RETURN
-    END
-
-    IF EXISTS (
-        SELECT *
-        FROM UserDevicesTokens where token=(select token from inserted))
-    BEGIN
-        RAISERROR('Token ya existente',16,1)
-        RETURN
-    END
-
     INSERT INTO UserDevicesTokens(idUserDevice,token,idUser) SELECT idUserDevice,token,idUser FROM inserted
 
     IF (@@ERROR <> 0)
@@ -1648,22 +1382,6 @@ CREATE OR ALTER TRIGGER ValidUpdateDeviceToken ON UserDevicesTokens INSTEAD OF U
 AS
 BEGIN
 
-    IF NOT EXISTS (
-        SELECT *
-        FROM UserDevicesTokens where idUserDevice=(select idUserDevice from deleted))
-    BEGIN
-        RAISERROR('No se encontro el token de dispositivo movil',16,1)
-        RETURN
-    END
-
-    IF EXISTS (
-        SELECT *
-        FROM UserDevicesTokens where token=(select token from inserted) and idUserDevice!=(select idUserDevice from deleted) )
-    BEGIN
-        RAISERROR('Token ya existente',16,1)
-        RETURN
-    END
-
     UPDATE UserDevicesTokens set token=(select token from inserted),lastModified=GETDATE() where idUserDevice=(select idUserDevice from deleted)
 
     IF (@@ERROR <> 0)
@@ -1673,7 +1391,6 @@ BEGIN
     END
 END
 GO
-
 
 ---------------------------------------------------------------Indices--------------------------------------------------------------
 CREATE NONCLUSTERED INDEX IX_HumidityPlantationLogs ON HumidityPlantationLogs(idPlantation,idDevice)
