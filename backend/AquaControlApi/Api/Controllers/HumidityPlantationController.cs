@@ -1,7 +1,6 @@
-﻿using Api.Filters;
-using DAL;
-using Entities;
+﻿using Entity;
 using Logic;
+using Api.Filters;
 using Api.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -36,7 +35,7 @@ namespace Api.Controllers
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el monitoreo de humedad" });
 
                 HumidityPlantationLog humidityPlantationLog = new
-                    HumidityPlantationLog(humidityPlantationLogDto.id, humidityPlantationLogDto.percentege, plantationFound, humidityPlantationLogDto.weatherData,null);
+                    HumidityPlantationLog(humidityPlantationLogDto.id, humidityPlantationLogDto.percentege, plantationFound, humidityPlantationLogDto.weatherData, DateTime.Now);
 
                 await new LhumidityPlantationLog().Add(humidityPlantationLog);
                 return StatusCode(201, true);

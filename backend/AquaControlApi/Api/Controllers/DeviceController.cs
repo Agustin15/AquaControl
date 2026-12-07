@@ -1,9 +1,8 @@
-﻿using Api.Filters;
+﻿using Entity;
+using Logic;
+using Api.Filters;
 using Api.Model;
 using CloudinaryDotNet.Actions;
-using DAL;
-using Entities;
-using Logic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -52,7 +51,7 @@ namespace Api.Controllers
 
                 bool isOperator = User.FindAll(ClaimTypes.Role).ToList().Exists(claimRole => claimRole.Value == "Operador");
 
-                if (isOperator && !device.UsersOfDevice.Exists(ud => ud.User.Id == idUser))
+                if (isOperator && !device.UsersDevice.Any(ud => ud.User.Id == idUser))
                     return StatusCode(403, new { message = "No tiene accesso a este dipositivo de riego" });
 
 
@@ -126,10 +125,10 @@ namespace Api.Controllers
 
                 int idUser = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-                if (!device.UsersOfDevice.Exists(ud => ud.User.Id == idUser))
+                if (!device.UsersDevice.Any(ud => ud.User.Id == idUser))
                     return StatusCode(403, new { message = "No tiene accesso a este dipositivo de riego" });
 
-                UserOfDevice userOfDeviceFound = device.UsersOfDevice.Find(ud => ud.User.Id == idUser);
+                UserDevice userOfDeviceFound = device.UsersDevice.First(ud => ud.User.Id == idUser);
 
                 Authentication authentication = new Authentication();
 

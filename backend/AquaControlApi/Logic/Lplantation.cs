@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace Logic
         {
             if (plantation is null) throw new Exception("Debe indicar una planta a agregar");
 
-            await new Pplantation().Add(plantation);
+            await new PlantationRepository().Add(plantation);
         }
 
         public async Task Update(Plantation plantation)
@@ -22,7 +22,7 @@ namespace Logic
 
             if (plantation is null) throw new Exception("Debe indicar una planta a actualizar");
 
-            await new Pplantation().Update(plantation);
+            await new PlantationRepository().Update(plantation);
 
         }
 
@@ -30,13 +30,13 @@ namespace Logic
         {
             if (plantation is null) throw new Exception("Debe indicar una planta a eliminar");
 
-            await new Pplantation().Delete(plantation);
+            await new PlantationRepository().Delete(plantation);
 
         }
 
         public async Task<List<Plantation>> GetAllPlantationsByDevice(string idDevice)
         {
-            return await new Pplantation().GetAllPlantationsByDevice(idDevice);
+            return await new PlantationRepository().GetAllPlantationsByDevice(idDevice);
 
         }
 

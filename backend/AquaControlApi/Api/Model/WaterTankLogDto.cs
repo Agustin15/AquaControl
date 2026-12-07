@@ -1,4 +1,4 @@
-﻿using Entities;
+﻿using Entity;
 using System.ComponentModel.DataAnnotations;
 
 namespace Api.Model
@@ -6,7 +6,7 @@ namespace Api.Model
     public class WaterTankLogDto
     {
         public int id;
-        public double percentege;
+        public decimal percentege;
         public int idTank;
     }
 }

@@ -1,5 +1,4 @@
-﻿using DAL;
-using Entities;
+﻿using Entity;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;

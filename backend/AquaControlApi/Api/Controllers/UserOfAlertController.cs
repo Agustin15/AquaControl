@@ -1,6 +1,6 @@
-﻿using Api.Filters;
-using Entities;
+﻿using Entity;
 using Logic;
+using Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +15,7 @@ namespace Api.Controllers
         [Authorize(Policy = "HasUser")]
         [ValidateModelFilter]
         [HttpPut("api/userOfAlert/{idAlert}")]
-        public async Task<ActionResult> UpdateAlertStateToSeen([FromBody] UserOfAlert userOfAlert, int idAlert)
+        public async Task<ActionResult> UpdateAlertStateToSeen([FromBody] AlertUser userOfAlert, int idAlert)
         {
             try
             {

@@ -1,8 +1,8 @@
-﻿using Api.Filters;
+﻿using Entity;
+using Logic;
+using Api.Filters;
 using Api.Model;
 using dotenv.net;
-using Entities;
-using Logic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -33,7 +33,8 @@ namespace Api.Controllers
             {
 
                 user.Role = "Cliente";
-                if (String.IsNullOrEmpty(user.Password)) throw new Exception("Debe indicar una contraseña");
+
+                if (string.IsNullOrEmpty(user.Password)) throw new Exception("Debe indicar una contraseña");
 
                 if (!ModelState.IsValid) throw new Exception(ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage);
 

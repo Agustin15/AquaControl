@@ -1,11 +1,11 @@
-﻿using System;
+﻿using DAL;
+using Entity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Entities;
-using Microsoft.Data.SqlClient;
-using DAL;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Logic
 {
@@ -15,16 +15,15 @@ namespace Logic
         {
             if (user is null) throw new Exception("Debe indicar un usuario a agregar");
 
-            int idGenerated = await new Puser().Add(user);
+            int idGenerated = await new UserRepository().Add(user);
             return idGenerated;
         }
 
         public async Task<object> Signup(User user)
         {
 
-            SqlConnection connection = new SqlConnection(DBConnection.Cnn);
-            SqlTransaction transaction = null;
 
+            IDbContextTransaction transaction = null;
             try
             {
                 if (user is null) throw new Exception("Debe indicar credenciales");
@@ -43,11 +42,11 @@ namespace Logic
 
                 user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password, salt);
 
-                await connection.OpenAsync();
+                using AquaControlContext context = new AquaControlContext();
 
-                transaction = connection.BeginTransaction();
+                transaction = await context.Database.BeginTransactionAsync();
 
-                int idGenerated = await new Puser().AddWithTransaction(user, transaction);
+                int idGenerated = await new UserRepository().AddWithTransaction(user, context);
                 user.Id = idGenerated;
 
                 //creacion del token de acceso y de actualizacion
@@ -72,6 +71,7 @@ namespace Logic
                 };
 
             }
+
             catch (Exception ex)
             {
                 if (transaction != null)
@@ -79,11 +79,10 @@ namespace Logic
 
                 throw ex;
             }
-            finally
-            {
-                await connection.CloseAsync();
-            }
+
         }
+
+
 
         public async Task<object> Login(User user)
         {
@@ -91,7 +90,7 @@ namespace Logic
 
             Authentication authentication = new Authentication();
 
-            User userFound = await new Puser().GetUserByUsername(user.Username);
+            User userFound = await new UserRepository().GetUserByUsername(user.Username);
 
             if (userFound is null) throw new Exception("Usuario o contraseña incorrectas");
 
@@ -100,7 +99,7 @@ namespace Logic
             if (!match) throw new Exception("Usuario o contraseña incorrectas");
 
             //creacion del token de acceso y de actualizacion
-   
+
             string jwtAccessTokenSerialized = authentication.GenerateAccessJWTtoken(userFound);
             string jwtRefreshTokenSerialized = authentication.GenerateRefreshJWTtoken(userFound);
 
@@ -124,7 +123,7 @@ namespace Logic
         public async Task UpdateUser(User user)
         {
             if (user is null) throw new Exception("Debe indicar un usuario a actualizar");
-            await new Puser().UpdateUser(user);
+            await new UserRepository().UpdateUser(user);
 
         }
 
@@ -132,24 +131,24 @@ namespace Logic
         public async Task<User> GetUserById(int idUser)
         {
 
-            return await new Puser().GetUserById(idUser);
+            return await new UserRepository().GetUserById(idUser);
 
         }
 
         public async Task<User> GetUserByUsername(string username)
         {
-            return await new Puser().GetUserByUsername(username);
+            return await new UserRepository().GetUserByUsername(username);
 
 
         }
         public async Task<User> GetUserByEmail(string email)
         {
-            return await new Puser().GetUserByEmail(email);
+            return await new UserRepository().GetUserByEmail(email);
         }
 
         public async Task<List<User>> GetUsersMatchByText(string text)
         {
-            return await new Puser().GetUsersMatchByText(text);
+            return await new UserRepository().GetUsersMatchByText(text);
 
 
         }

@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ namespace Logic
 
             if (userDeviceToken is null) throw new Exception("Debe indicar un token de dispositivo movil a agregar");
 
-            await new PuserDeviceToken().Add(userDeviceToken);
+            await new UserDeviceTokenRepository().Add(userDeviceToken);
 
         }
 
@@ -26,19 +26,19 @@ namespace Logic
 
             if (userDeviceToken is null) throw new Exception("Debe indicar un token de dispositivo movil a actualizar");
 
-            await new PuserDeviceToken().Update(userDeviceToken);
+            await new UserDeviceTokenRepository().Update(userDeviceToken);
 
         }
 
         public async Task<UserDeviceToken> GetUserDeviceTokenById(string idUserDevice)
         {
-            return await new PuserDeviceToken().GetUserDeviceTokenById(idUserDevice);
+            return await new UserDeviceTokenRepository().GetUserDeviceTokenById(idUserDevice);
 
         }
 
         public async Task<List<UserDeviceToken>> GetUserDevicesTokensByIdUser(int idUser)
         {
-            return await new PuserDeviceToken().GetUserDevicesTokensByIdUser(idUser);
+            return await new UserDeviceTokenRepository().GetUserDevicesTokensByIdUser(idUser);
 
         }
     }

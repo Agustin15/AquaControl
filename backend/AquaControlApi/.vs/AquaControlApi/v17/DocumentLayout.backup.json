@@ -3,20 +3,24 @@
   "WorkspaceRootPath": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\ptank.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\ptank.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\repository\\plantationrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\repository\\plantationrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\mqttclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\mqttclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{1ECA56E5-04A1-493C-AF8B-2C637F7CA81B}|Api\\Api.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\api\\controllers\\plantationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1ECA56E5-04A1-493C-AF8B-2C637F7CA81B}|Api\\Api.csproj|solutionrelative:api\\controllers\\plantationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\pplantation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\pplantation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{1ECA56E5-04A1-493C-AF8B-2C637F7CA81B}|Api\\Api.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\api\\controllers\\devicecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1ECA56E5-04A1-493C-AF8B-2C637F7CA81B}|Api\\Api.csproj|solutionrelative:api\\controllers\\devicecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\cloudinary.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\cloudinary.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\repository\\devicerepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\repository\\devicerepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|c:\\develop\\aquacontrol\\backend\\aquacontrolapi\\dal\\aquacontrolcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{171D7675-23B1-490E-958E-EB371170F68F}|DAL\\DAL.csproj|solutionrelative:dal\\aquacontrolcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,7 +30,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -34,54 +38,67 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "MqttClient.cs",
-              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\MqttClient.cs",
-              "RelativeDocumentMoniker": "DAL\\MqttClient.cs",
-              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\MqttClient.cs",
-              "RelativeToolTip": "DAL\\MqttClient.cs",
-              "ViewState": "AgIAAEAAAAAAAAAAAAAYwFMAAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T21:14:23.499Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Cloudinary.cs",
-              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Cloudinary.cs",
-              "RelativeDocumentMoniker": "DAL\\Cloudinary.cs",
-              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Cloudinary.cs",
-              "RelativeToolTip": "DAL\\Cloudinary.cs",
-              "ViewState": "AgIAACsAAAAAAAAAAAAgwEAAAAA+AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T20:10:15.94Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "Ptank.cs",
-              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Ptank.cs",
-              "RelativeDocumentMoniker": "DAL\\Ptank.cs",
-              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Ptank.cs",
-              "RelativeToolTip": "DAL\\Ptank.cs",
-              "ViewState": "AgIAAD8AAAAAAAAAAAAYwFkAAAAwAAAAAAAAAA==",
+              "Title": "PlantationRepository.cs",
+              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Repository\\PlantationRepository.cs",
+              "RelativeDocumentMoniker": "DAL\\Repository\\PlantationRepository.cs",
+              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Repository\\PlantationRepository.cs",
+              "RelativeToolTip": "DAL\\Repository\\PlantationRepository.cs",
+              "ViewState": "AgIAAKkAAAAAAAAAAAAAALcAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T15:15:37.876Z",
+              "WhenOpened": "2026-12-07T01:14:32.205Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "PlantationController.cs",
+              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\Api\\Controllers\\PlantationController.cs",
+              "RelativeDocumentMoniker": "Api\\Controllers\\PlantationController.cs",
+              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\Api\\Controllers\\PlantationController.cs",
+              "RelativeToolTip": "Api\\Controllers\\PlantationController.cs",
+              "ViewState": "AgIAAFYAAAAAAAAAAAAgwGwAAABbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T01:13:00.786Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "Pplantation.cs",
-              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Pplantation.cs",
-              "RelativeDocumentMoniker": "DAL\\Pplantation.cs",
-              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Pplantation.cs",
-              "RelativeToolTip": "DAL\\Pplantation.cs",
-              "ViewState": "AgIAAGkAAAAAAAAAAAAYwIEAAAA5AAAAAAAAAA==",
+              "Title": "DeviceController.cs",
+              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\Api\\Controllers\\DeviceController.cs",
+              "RelativeDocumentMoniker": "Api\\Controllers\\DeviceController.cs",
+              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\Api\\Controllers\\DeviceController.cs",
+              "RelativeToolTip": "Api\\Controllers\\DeviceController.cs",
+              "ViewState": "AgIAACcAAAAAAAAAAAD4vzoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T15:15:10.803Z",
+              "WhenOpened": "2026-12-06T23:29:27.725Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "DeviceRepository.cs",
+              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Repository\\DeviceRepository.cs",
+              "RelativeDocumentMoniker": "DAL\\Repository\\DeviceRepository.cs",
+              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\Repository\\DeviceRepository.cs",
+              "RelativeToolTip": "DAL\\Repository\\DeviceRepository.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAWwC0AAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T23:00:24.701Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "AquaControlContext.cs",
+              "DocumentMoniker": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\AquaControlContext.cs",
+              "RelativeDocumentMoniker": "DAL\\AquaControlContext.cs",
+              "ToolTip": "C:\\develop\\AquaControl\\backend\\AquaControlApi\\DAL\\AquaControlContext.cs",
+              "RelativeToolTip": "DAL\\AquaControlContext.cs",
+              "ViewState": "AgIAAEYBAAAAAAAAAAAhwEwBAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T21:33:52.2Z",
               "EditorCaption": ""
             }
           ]

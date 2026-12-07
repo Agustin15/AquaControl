@@ -1,6 +1,5 @@
 using Api.Filters;
 using dotenv.net;
-using Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

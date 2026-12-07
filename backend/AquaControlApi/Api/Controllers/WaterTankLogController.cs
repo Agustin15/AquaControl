@@ -1,8 +1,7 @@
-﻿using Api.Filters;
-using Api.Model;
-using DAL;
-using Entities;
+﻿using Entity;
 using Logic;
+using Api.Filters;
+using Api.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -37,7 +36,7 @@ namespace Api.Controllers
 
                 Device device = await new Ldevice().GetDeviceById(tankFound.Device.Id);
 
-                WaterTankLog waterTankLog = new WaterTankLog(waterTankLogDto.id, waterTankLogDto.percentege, tankFound, null, null);
+                WaterTankLog waterTankLog = new WaterTankLog(waterTankLogDto.id, waterTankLogDto.percentege, tankFound, null, DateTime.Now);
 
                 await new LwaterTankLog().Add(waterTankLog);
 

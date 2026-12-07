@@ -1,6 +1,5 @@
 ﻿using Api.Filters;
-using DAL;
-using Entities;
+using Entity;
 using Logic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -47,25 +46,25 @@ namespace Api.Controllers
 
 
                 alert.Device = await new Ldevice().GetDeviceById(alert.Device.Id);
-                alert.UsersOfAlert = new List<UserOfAlert>();
+                alert.AlertUsers = new List<AlertUser>();
 
-                List<UserOfDevice> usersOfDevice = await new LuserOfDevice().UsersOfDevice(alert.Device.Id);
+                List<UserDevice> usersOfDevice = await new LuserOfDevice().UsersDevice(alert.Device.Id);
 
                 List<UserDeviceToken> usersAndHisMobileTokens = new List<UserDeviceToken>();
                 List<UserDeviceToken> userDevicesTokens = new List<UserDeviceToken>();
 
-                foreach (UserOfDevice userOfDevice in usersOfDevice)
+                foreach (UserDevice userOfDevice in usersOfDevice)
                 {
                     userDevicesTokens = await new LuserDeviceToken().GetUserDevicesTokensByIdUser(userOfDevice.User.Id);
 
                     if (userDevicesTokens.Count > 0)
                     {
-                        UserOfAlert userOfAlert = new UserOfAlert
+                        AlertUser userOfAlert = new AlertUser
                         {
                             User = userOfDevice.User,
                             Seen = false,
                         };
-                        alert.UsersOfAlert.Add(userOfAlert);
+                        alert.AlertUsers.Add(userOfAlert);
 
                         userDevicesTokens.ForEach(userDeviceToken => usersAndHisMobileTokens.Add(userDeviceToken));
                     }
@@ -73,7 +72,7 @@ namespace Api.Controllers
 
                 ModelState.Clear();
 
-                if (TryValidateModel(alert)==false)
+                if (TryValidateModel(alert) == false)
                     return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
 
 

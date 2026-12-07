@@ -1,4 +1,4 @@
-﻿using Entities;
+﻿using Entity;
 using Logic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;

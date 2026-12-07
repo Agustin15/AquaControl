@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,21 +13,21 @@ namespace Logic
         public async Task Add(Device device)
         {
             if (device is null) throw new Exception("Debe indicar una dispositivo a agregar");
-            await new Pdevice().Add(device);
+            await new DeviceRepository().Add(device);
 
         }
         public async Task Update(Device device)
         {
             if (device is null) throw new Exception("Debe indicar una dispositivo a actualizar");
 
-            await new Pdevice().Update(device);
+            await new DeviceRepository().Update(device);
 
         }
         public async Task Delete(Device device)
         {
             if (device is null) throw new Exception("Debe indicar una dispositivo a eliminar");
 
-            await new Pdevice().Delete(device);
+            await new DeviceRepository().Delete(device);
 
         }
 
@@ -35,7 +35,7 @@ namespace Logic
         {
             List<Device> devices = new List<Device>();
 
-            devices = await new Pdevice().GetDevicesByIdUser(idUser);
+            devices = await new DeviceRepository().GetDevicesByIdUser(idUser);
 
             return devices;
 
@@ -43,7 +43,7 @@ namespace Logic
 
         public async Task<Device> GetDeviceById(string idDevice)
         {
-            return await new Pdevice().GetDeviceById(idDevice);
+            return await new DeviceRepository().GetDeviceById(idDevice);
         }
 
     }

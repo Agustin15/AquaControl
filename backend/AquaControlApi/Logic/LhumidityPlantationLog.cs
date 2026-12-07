@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace Logic
         public async Task Add(HumidityPlantationLog humidityPlantationLog)
         {
             if (humidityPlantationLog is null) throw new Exception("Debe indicar una registro de humedad a agregar");
-            await new PhumidityPlantationLog().Add(humidityPlantationLog);
+            await new HumidityPlantationLogRepository().Add(humidityPlantationLog);
 
         }
 
@@ -22,7 +22,7 @@ namespace Logic
 
             List<HumidityPlantationLog> humidityPlantationLogs = new List<HumidityPlantationLog>();
 
-            humidityPlantationLogs = await new PhumidityPlantationLog().GetHumidityPlantationLogsLastWeek(idPlantation, idDevice);
+            humidityPlantationLogs = await new HumidityPlantationLogRepository().GetHumidityPlantationLogsLastWeek(idPlantation, idDevice);
 
             return humidityPlantationLogs;
         }

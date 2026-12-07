@@ -1,5 +1,5 @@
-﻿using DAL;
-using Entities;
+﻿using Entity;
+using DAL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace Logic
         public async Task<int> Add(Alert alert)
         {
             if (alert is null) throw new Exception("Debe indicar una alerta a agregar");
-            int idGenerated = await new Palert().Add(alert);
+            int idGenerated = await new AlertRepository().Add(alert);
 
             return idGenerated;
         }
@@ -21,13 +21,13 @@ namespace Logic
         public async Task Delete(Alert alert)
         {
             if (alert is null) throw new Exception("Debe indicar una alerta a eliminar");
-            await new Palert().Delete(alert);
+            await new AlertRepository().Delete(alert);
 
         }
 
         public async Task<Alert> GetAlertById(int idAlert)
         {
-            return await new Palert().GetAlertById(idAlert);
+            return await new AlertRepository().GetAlertById(idAlert);
 
         }
 
@@ -35,7 +35,7 @@ namespace Logic
         public async Task<int> GetAmountAlertsByDeviceAndUser(string idDevice, int idUser)
         {
 
-            int amount = await new Palert().GetAmountAlertsByDeviceAndUser(idDevice, idUser);
+            int amount = await new AlertRepository().GetAmountAlertsByDeviceAndUser(idDevice, idUser);
 
             return amount;
         }
@@ -44,7 +44,7 @@ namespace Logic
 
             List<Alert> alertsOffset = new List<Alert>();
 
-            alertsOffset = await new Palert().GetAlertsByDeviceAndUserOffset(offset, idDevice, idUser);
+            alertsOffset = await new AlertRepository().GetAlertsByDeviceAndUserOffset(offset, idDevice, idUser);
 
             return alertsOffset;
         }

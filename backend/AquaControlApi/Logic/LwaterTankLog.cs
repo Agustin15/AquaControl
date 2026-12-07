@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,13 +13,13 @@ namespace Logic
         public async Task Add(WaterTankLog waterTankLog)
         {
             if (waterTankLog is null) throw new Exception("Debe indicar un registro del nivel de agua del tanque para agregar");
-            await new PwaterTankLog().Add(waterTankLog);
+            await new WaterTankLogRepository().Add(waterTankLog);
 
         }
 
         public async Task<List<WaterTankLog>> GetWaterTankLogsLastWeek(int idTank, string idDevice)
         {
-            return await new PwaterTankLog().GetWaterTankLogsLastWeek(idTank, idDevice);
+            return await new WaterTankLogRepository().GetWaterTankLogsLastWeek(idTank, idDevice);
 
         }
 

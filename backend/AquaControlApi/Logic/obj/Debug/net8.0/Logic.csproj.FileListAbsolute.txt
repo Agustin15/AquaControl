@@ -2,9 +2,7 @@ C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Logic.deps.
 C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Logic.dll
 C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Logic.pdb
 C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\DAL.dll
-C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Entities.dll
 C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\DAL.pdb
-C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Entities.pdb
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\Logic.csproj.AssemblyReference.cache
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\Logic.GeneratedMSBuildEditorConfig.editorconfig
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\Logic.AssemblyInfoInputs.cache
@@ -16,3 +14,5 @@ C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\refint\Logi
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\Logic.pdb
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\ref\Logic.dll
 C:\develop\AquaControl\backend\AquaControlApi\Logic\obj\Debug\net8.0\Logic.sourcelink.json
+C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Entity.dll
+C:\develop\AquaControl\backend\AquaControlApi\Logic\bin\Debug\net8.0\Entity.pdb

@@ -1,12 +1,11 @@
-﻿using Entities;
-using Microsoft.Data.SqlClient;
+﻿using DAL;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DAL;
 
 namespace Logic
 {
@@ -14,7 +13,7 @@ namespace Logic
     {
         public async Task<List<CropType>> GetAllCropsTypes()
         {
-            return await new PcropType().GetAllCropsTypes();
+            return await new CropTypeRepository().GetAllCropsTypes();
         }
     }
 }

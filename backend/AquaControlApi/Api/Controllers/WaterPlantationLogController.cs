@@ -1,9 +1,8 @@
-﻿using Api.Filters;
+﻿using Entity;
+using Logic;
+using Api.Filters;
 using Api.Model;
 using CloudinaryDotNet.Actions;
-using DAL;
-using Entities;
-using Logic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;

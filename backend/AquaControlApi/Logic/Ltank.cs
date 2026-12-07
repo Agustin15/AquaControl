@@ -1,5 +1,5 @@
 ﻿using DAL;
-using Entities;
+using Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +15,7 @@ namespace Logic
         {
             if (tank is null) throw new Exception("Debe indicar un tanque a agregar");
 
-            await new Ptank().Add(tank);
+            await new TankRepository().Add(tank);
 
         }
 
@@ -23,7 +23,7 @@ namespace Logic
         {
             if (tank is null) throw new Exception("Debe indicar un tanque a actualizar");
 
-            await new Ptank().Update(tank);
+            await new TankRepository().Update(tank);
 
         }
 
@@ -31,7 +31,7 @@ namespace Logic
         {
             if (tank is null) throw new Exception("Debe indicar un tanque a eliminar");
 
-            await new Ptank().Delete(tank);
+            await new TankRepository().Delete(tank);
 
         }
 
@@ -40,7 +40,7 @@ namespace Logic
 
             List<Tank> listTanks = new List<Tank>();
 
-            listTanks = await new Ptank().GetAllTanksByDevice(idDevice);
+            listTanks = await new TankRepository().GetAllTanksByDevice(idDevice);
 
             return listTanks;
 
