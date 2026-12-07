@@ -15,7 +15,7 @@ export const Menu = ({ optionSelected, setOptionSelected }) => {
 
   useEffect(() => {
     if (!userAuth) return;
-    let userIsOperator = deviceSelected.usersOfDevice.find(
+    let userIsOperator = deviceSelected.usersDevice.find(
       (ud) => ud.user.id == userAuth.id && ud.role == "Operador",
     );
 
