@@ -12,6 +12,7 @@ export const List = ({ tanks }) => {
   const { setValuesForm } = useFormTank();
   const { deviceConnection } = useMqtt();
 
+  console.log(tanks);
   return (
     <ul className={styles.tanks}>
       {tanks.map((tank, index) => (
@@ -25,12 +26,12 @@ export const List = ({ tanks }) => {
 
           <div className={styles.options}>
             <button
-              onClick={() => {
-                if (deviceConnection != "online")
-                  return alertWarning(
-                    "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
-                  );
-                else setDeleteTank(tank);
+              onClick={() => { setDeleteTank(tank);
+                // if (deviceConnection != "online")
+                //   return alertWarning(
+                //     "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
+                //   );
+                // else
               }}
             >
               <img className={styles.iconDelete} src={iconDelete}></img>

@@ -70,7 +70,7 @@ export const UserDevicesTokensProvider = ({ children }) => {
         },
         body: JSON.stringify({
           id: idMobileDevice,
-          user: userAuth,
+          idUser: userAuth.id,
           token: token,
         }),
       });
@@ -86,7 +86,8 @@ export const UserDevicesTokensProvider = ({ children }) => {
       }
     } catch (error) {
       const errorMessage =
-        error?.message || "Error al actualizar o agregar el token del dispositivo móvil";
+        error?.message ||
+        "Error al actualizar o agregar el token del dispositivo móvil";
       throw new Error(errorMessage);
     }
   };

@@ -30,6 +30,13 @@ export const FormPlantationProvider = ({ children }) => {
 
   const fetchPostOrPut = async (method, retry) => {
     setLoadingForm(true);
+    const body = {
+      ...valuesForm,
+      ["cropName"]: valuesForm.cropType.name,
+      ["idDevice"]: deviceSelected.id,
+    };
+    delete body["cropType"];
+
     try {
       const accessToken = await getAuthTokenSaved("accessToken");
 
@@ -39,7 +46,7 @@ export const FormPlantationProvider = ({ children }) => {
           "Content-type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({ ...valuesForm, ["device"]: deviceSelected }),
+        body: JSON.stringify(body),
       });
 
       const result = await response.json();

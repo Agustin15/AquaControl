@@ -6,7 +6,6 @@ import { useWaterPlantation } from "../../../../contexts/WaterPlantationContext"
 export const Tbody = ({ info, setInfo }) => {
   const { loadingLogs, errorWaterPlantation, waterPlantationLogs } =
     useWaterPlantation();
-
   return (
     <tbody>
       {errorWaterPlantation && (

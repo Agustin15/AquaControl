@@ -14,10 +14,11 @@
 .users li {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0.55rem;
     padding: 0.4rem;
-    width: auto;
-    height: auto;
+    width: 6rem;
+    height: 6.7rem;
     background: rgba(5, 60, 115, 0.245);
     border-radius: 8px;
     color: white;

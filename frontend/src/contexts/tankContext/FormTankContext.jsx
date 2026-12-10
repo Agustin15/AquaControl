@@ -33,7 +33,7 @@ export const FormTankProvider = ({ children }) => {
           "Content-type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({ ...valuesForm, ["device"]: deviceSelected }),
+        body: JSON.stringify({ ...valuesForm, ["idDevice"]: deviceSelected.id }),
       });
 
       const result = await response.json();

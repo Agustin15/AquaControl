@@ -17,7 +17,7 @@ export const getIcon = (type) => {
 };
 
 export const alertIsSeen = (alert, idUser) => {
-  return alert.usersOfAlert.some(
+  return alert.alertUsers.some(
     (userOfAlert) =>
       userOfAlert.seen === true && userOfAlert.user.id === idUser,
   );

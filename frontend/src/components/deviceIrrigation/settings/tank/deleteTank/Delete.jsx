@@ -41,8 +41,7 @@ export const Delete = ({}) => {
 
     try {
       const accessToken = await getAuthTokenSaved("accessToken");
-
-      const response = await fetch(localhostBackend + "/api/tank", {
+      const response = await fetch(`${localhostBackend}/api/tank/${deleteTank.device.id}/${deleteTank.id}`, {
         method: "DELETE",
         credentials: "include",
         headers: {

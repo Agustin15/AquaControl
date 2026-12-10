@@ -22,8 +22,7 @@ export const AlertProvider = ({ children }) => {
       const accessToken = await getAuthTokenSaved("accessToken");
 
       const response = await fetch(
-        localhostBackend +
-          `/api/alert/device/${deviceSelected.id}/user/${userAuth.id}/pagination/${offset}`,
+          `${localhostBackend}/api/alert/device/${deviceSelected.id}/user/${userAuth.id}/pagination/${offset}`,
         {
           method: "GET",
           headers: {
@@ -58,8 +57,7 @@ export const AlertProvider = ({ children }) => {
     try {
       const accessToken = await getAuthTokenSaved("accessToken");
 
-      const response = await fetch(
-        localhostBackend + "/api/userOfAlert/" + idAlert,
+      const response = await fetch(`${localhostBackend}/api/userOfAlert/${idAlert}`,
         {
           method: "PUT",
           headers: {
@@ -68,7 +66,7 @@ export const AlertProvider = ({ children }) => {
           },
           body: JSON.stringify({
             seen: true,
-            user: userAuth,
+            idUser: userAuth.id,
           }),
         },
       );

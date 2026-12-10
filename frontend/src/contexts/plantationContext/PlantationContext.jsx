@@ -68,20 +68,6 @@ export const PlantationProvider = ({ children }) => {
     return plantations;
   };
 
-  const getLiveReloadHumidityPlantation = () => {
-    mqttClient.on("message", (topic, message) => {
-      if (
-        topic !=
-        `device/${deviceSelected.id}/plantation/${plantationSelected.id}/humidity`
-      )
-        return;
-
-      const { humidity } = JSON.parse(message.toString());
-
-      setCurrentHumidityPlantation(humidity);
-    });
-  };
-
   const loadCropsTypes = async (retry) => {
     try {
       const accessToken = await getAuthTokenSaved("accessToken");

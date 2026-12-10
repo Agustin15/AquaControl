@@ -6,13 +6,17 @@ import iconReader from "../../../../../assets/img/comunUser.png";
 import iconOperator from "../../../../../assets/img/admin.png";
 import { useDevice } from "../../../../../contexts/deviceContext/DeviceContext";
 import { useUserDevice } from "../../../../../contexts/UsersDeviceContext";
+import { useAuth } from "../../../../../contexts/AuthContext";
 
 export const List = () => {
   const { setInfoUser, setDeleteUser, setEditUser } = useUserDevice();
   const { deviceSelected } = useDevice();
+  const { userAuth } = useAuth();
+
+  console.log(deviceSelected.usersDevice);
   return (
     <ul className={styles.users}>
-      {deviceSelected.usersOfDevice.map((userOfDevice) => (
+      {deviceSelected.usersDevice.map((userOfDevice) => (
         <li key={userOfDevice.user.id}>
           <div className={styles.userHeader}>
             <img
@@ -25,17 +29,21 @@ export const List = () => {
             </div>
           </div>
 
-          <div className={styles.options}>
-            <button onClick={() => setDeleteUser(userOfDevice)}>
-              <img className={styles.iconDelete} src={iconDelete} />
-            </button>
-            <button onClick={() => setEditUser(userOfDevice)}>
-              <img src={iconEdit} />
-            </button>
-            <button onClick={() => setInfoUser(userOfDevice)}>
-              <img src={iconInfo} />
-            </button>
-          </div>
+          {userOfDevice.user.id != userAuth.id ? (
+            <div className={styles.options}>
+              <button onClick={() => setDeleteUser(userOfDevice)}>
+                <img className={styles.iconDelete} src={iconDelete} />
+              </button>
+              <button onClick={() => setEditUser(userOfDevice)}>
+                <img src={iconEdit} />
+              </button>
+              <button onClick={() => setInfoUser(userOfDevice)}>
+                <img src={iconInfo} />
+              </button>
+            </div>
+          ) : (
+            <p>Tú</p>
+          )}
         </li>
       ))}
     </ul>

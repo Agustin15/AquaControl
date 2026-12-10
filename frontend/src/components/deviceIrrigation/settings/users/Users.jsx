@@ -34,7 +34,7 @@ export const Users = () => {
         </button>
       </div>
 
-      {deviceSelected.usersOfDevice.length == 0 && (
+      {deviceSelected.usersDevice.length == 0 && (
         <div className={styles.noUsers}>
           <img src={iconNoUsers} />
           <p>Dispositivo de riego no tiene usuarios vinculados aun</p>

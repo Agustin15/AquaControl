@@ -43,7 +43,7 @@ export const DeleteUser = ({ deleteUser, setDeleteUser }) => {
       const accessToken = await getAuthTokenSaved("accessToken");
 
       const response = await fetch(
-        localhostBackend + "/api/userOfDevice/device/" + deviceSelected.id,
+        `${localhostBackend}/api/userOfDevice/device/${deviceSelected.id}/user/${deleteUser.user.id}`,
         {
           method: "DELETE",
           headers: {
@@ -69,13 +69,13 @@ export const DeleteUser = ({ deleteUser, setDeleteUser }) => {
           `¡Usuario ${deleteUser.user.username} desvinculado del dispositivo actual exitosamente!`,
         );
 
-        const usersOfDeviceUpdated = deviceSelected.usersOfDevice.filter(
+        const usersOfDeviceUpdated = deviceSelected.usersDevice.filter(
           (ud) => ud.user.id != deleteUser.user.id,
         );
 
         setDeviceSelected({
           ...deviceSelected,
-          usersOfDevice: usersOfDeviceUpdated,
+          usersDevice: usersOfDeviceUpdated,
         });
       }
     } catch (error) {

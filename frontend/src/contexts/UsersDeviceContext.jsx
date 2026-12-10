@@ -35,7 +35,7 @@ export const UserDeviceProvider = ({ children }) => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${accessToken}`,
           },
-          body: JSON.stringify(userOfDevice),
+          body: JSON.stringify({idUser:userOfDevice.user.id,role:userOfDevice.role}),
         },
       );
 
@@ -67,14 +67,14 @@ export const UserDeviceProvider = ({ children }) => {
     const result = await fetchPostOrPutUserOfDevice(userOfDevice, true, "PUT");
 
     if (result) {
-      const usersOfDeviceUpdated = deviceSelected.usersOfDevice.map((item) => {
+      const usersOfDeviceUpdated = deviceSelected.usersDevice.map((item) => {
         if (item.user.id == userOfDevice.user.id) return userOfDevice;
         else return item;
       });
 
       setDeviceSelected({
         ...deviceSelected,
-        usersOfDevice: usersOfDeviceUpdated,
+        usersDevice: usersOfDeviceUpdated,
       });
 
       return alertSuccess(
@@ -89,7 +89,7 @@ export const UserDeviceProvider = ({ children }) => {
     if (result) {
       setDeviceSelected({
         ...deviceSelected,
-        usersOfDevice: [...deviceSelected.usersOfDevice, userOfDevice],
+        usersDevice: [...deviceSelected.usersDevice, userOfDevice],
       });
 
       return alertSuccess("Usuario vinculado al dispositivo exitosamente");

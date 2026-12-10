@@ -22,10 +22,10 @@ export const Add = () => {
     if (valuesForm.height.length == 0 || valuesForm.height <= 0)
       return alertWarning("Debe completar correctamente el campo altura");
 
-    if (deviceStateConnection != "online")
-      return alertWarning(
-        "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
-      );
+    // if (deviceStateConnection != "online")
+    //   return alertWarning(
+    //     "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
+    //   );
 
     try {
       await fetchPostOrPut("POST", true);
