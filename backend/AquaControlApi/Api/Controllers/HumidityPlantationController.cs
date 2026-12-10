@@ -1,7 +1,7 @@
 ﻿using Entity;
 using Logic;
-using Api.Filters;
 using Api.Model;
+using Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -15,6 +15,7 @@ namespace Api.Controllers
     public class HumidityPlantationLogController : ControllerBase
     {
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
+        [ValidateModelFilter]
         [HttpPost]
         [Route("api/humidityPlantationLog")]
         public async Task<ActionResult> Add([FromBody] HumidityPlantationLogDto humidityPlantationLogDto)
@@ -26,7 +27,7 @@ namespace Api.Controllers
 
                 List<Plantation> plantations = await new Lplantation().GetAllPlantationsByDevice(idDevice);
 
-                Plantation plantationFound = plantations.Find(p => p.Id == humidityPlantationLogDto.idPlantation);
+                Plantation plantationFound = plantations.Where(p => p.Id == humidityPlantationLogDto.IdPlantation).FirstOrDefault();
 
                 if (plantationFound == null)
                     return StatusCode(404, new { message = "No se encontró la plantación especificada" });
@@ -34,10 +35,11 @@ namespace Api.Controllers
                 if (idDevice != plantationFound.Device.Id)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el monitoreo de humedad" });
 
-                HumidityPlantationLog humidityPlantationLog = new
-                    HumidityPlantationLog(humidityPlantationLogDto.id, humidityPlantationLogDto.percentege, plantationFound, humidityPlantationLogDto.weatherData, DateTime.Now);
+                HumidityPlantationLog humidityPlantationLog = new HumidityPlantationLog(humidityPlantationLogDto.Id,
+                    humidityPlantationLogDto.Percentege, plantationFound, humidityPlantationLogDto.WeatherData, null);
 
                 await new LhumidityPlantationLog().Add(humidityPlantationLog);
+
                 return StatusCode(201, true);
 
             }

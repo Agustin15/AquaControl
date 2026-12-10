@@ -32,7 +32,23 @@ namespace DAL
 
         }
 
+        public async Task<CropType> GetCropTypeByName(string name)
+        {
+            CropType cropType = null;
+            using (AquaControlContext context = new AquaControlContext())
+            {
+                try
+                {
+                    cropType = await context.CropsTypes.FirstOrDefaultAsync(c => c.Name == name);
+                }
+                catch (Exception ex)
+                {
 
+                    throw new Exception(ex.Message);
+                }
+            }
+            return cropType;
 
+        }
     }
 }

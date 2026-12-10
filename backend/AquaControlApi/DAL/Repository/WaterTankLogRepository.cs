@@ -23,7 +23,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync(sql);
                 }
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
                 throw new Exception(ex.Message);
 
@@ -48,9 +48,8 @@ namespace DAL
                     {
                         foreach (var wtl in waterTankLogs)
                         {
-                            wtl.Tank = await context.Tanks.Where(t => t.Id == wtl.Tank.Id).Include(t => t.Device).FirstOrDefaultAsync();
                             wtl.WaterPlantationMostNearly = await new WaterPlantationLogRepository()
-                            .GetWaterPlantationLogMostNearylToWaterTank(wtl.Id, wtl.Tank.Device.Id, wtl.DatetimeLog, wtl.Percentege);
+                            .GetWaterPlantationLogMostNearylToWaterTank(idTank, idDevice, wtl.DatetimeLog, wtl.Percentege);
                         }
                     }
                 }

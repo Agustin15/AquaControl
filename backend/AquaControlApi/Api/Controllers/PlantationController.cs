@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Api.Model;
 
 namespace Api.Controllers
 {
@@ -19,17 +20,27 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPost]
         [Route("api/plantation")]
-        public async Task<ActionResult> Add([FromBody] Plantation plantation)
+        public async Task<ActionResult> Add([FromBody] PlantationDto plantationDto)
         {
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != plantation.Device.Id)
+                if (idDevice != plantationDto.IdDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar registro de esta planta" });
 
-                List<Plantation> plantsOfDevice = await new Lplantation().GetAllPlantationsByDevice(plantation.Device.Id);
+                List<Plantation> plantsOfDevice = await new Lplantation().GetAllPlantationsByDevice(plantationDto.IdDevice);
+
+                Device device = await new Ldevice().GetDeviceById(plantationDto.IdDevice);
+                if (device == null) return StatusCode(404, new { message = "Dispositivo no encontrado" });
+
+                CropType cropType = await new LcropType().GetCropTypeByName(plantationDto.CropName);
+
+                if (cropType == null) return StatusCode(404, new { message = "Tipo de cultivo no encontrado" });
+
+                Plantation plantation = new Plantation(0, cropType, plantationDto.HumidityMin, plantationDto.HumidityMax,
+                    plantationDto.Image, plantationDto.AmountPlants, plantationDto.Indoor, device);
 
                 if (plantsOfDevice.Count == 0) plantation.Id = 1;
                 else plantation.Id = plantsOfDevice.Count + 1;
@@ -48,7 +59,7 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPut]
         [Route("api/plantation")]
-        public async Task<ActionResult> Update([FromBody] Plantation plantation)
+        public async Task<ActionResult> Update([FromBody] PlantationDto plantationDto)
         {
             try
             {
@@ -56,8 +67,19 @@ namespace Api.Controllers
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != plantation.Device.Id)
+                if (idDevice != plantationDto.IdDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea actualizar el registro de esta planta" });
+
+                Device device = await new Ldevice().GetDeviceById(plantationDto.IdDevice);
+                if (device == null) return StatusCode(404, new { message = "Dispositivo no encontrado" });
+
+                CropType cropType = await new LcropType().GetCropTypeByName(plantationDto.CropName);
+
+                if (cropType == null) return StatusCode(404, new { message = "Tipo de cultivo no encontrado" });
+
+                Plantation plantation = new Plantation(plantationDto.Id, cropType, plantationDto.HumidityMin, plantationDto.HumidityMax,
+                    plantationDto.Image, plantationDto.AmountPlants, plantationDto.Indoor, device);
+
 
                 await new Lplantation().Update(plantation);
 
@@ -72,16 +94,22 @@ namespace Api.Controllers
         [Authorize(AuthenticationSchemes = "Bearer", Roles = "Administrador,Operador", Policy = "HasDevice")]
         [ValidateModelFilter]
         [HttpDelete]
-        [Route("api/plantation")]
-        public async Task<ActionResult> Delete(Plantation plantation)
+        [Route("api/plantation/{idDevice}/{idPlantation}")]
+        public async Task<ActionResult> Delete(string idDevice, int idPlantation)
         {
             try
             {
 
-                string idDevice = User.FindFirst("IdDevice").Value;
+                string idDeviceToken = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != plantation.Device.Id)
+                if (idDevice != idDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea eliminar el registro de esta planta" });
+
+                List<Plantation> plantations = await new Lplantation().GetAllPlantationsByDevice(idDevice);
+
+                Plantation plantation = plantations.Where(p => p.Id == idPlantation).FirstOrDefault();
+
+                if (plantation == null) throw new Exception("Plantacion no encontrada");
 
                 await new Lplantation().Delete(plantation);
 

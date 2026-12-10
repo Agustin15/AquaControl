@@ -1,4 +1,5 @@
 ﻿using Entity;
+using Api.Model;
 using Logic;
 using Api.Filters;
 using Microsoft.AspNetCore.Authorization;
@@ -16,7 +17,7 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPost]
         [Route("api/userDeviceToken")]
-        public async Task<ActionResult> VerifyIfExistsUserDeviceToken([FromBody] UserDeviceToken userDeviceToken)
+        public async Task<ActionResult> VerifyIfExistsUserDeviceToken([FromBody] UserDeviceTokenDto userDeviceTokenDto)
         {
             try
 
@@ -24,18 +25,25 @@ namespace Api.Controllers
 
                 int idUser = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-                if (userDeviceToken.User.Id != idUser)
+                if (userDeviceTokenDto.IdUser != idUser)
                     return StatusCode(403, new { message = "Usuario del token del dispositivo movil ingresado, no coindice con el logueado" });
 
-                UserDeviceToken userDeviceTokenFound = await new LuserDeviceToken().GetUserDeviceTokenById(userDeviceToken.Id);
+                UserDeviceToken userDeviceTokenFound = await new LuserDeviceToken().GetUserDeviceTokenById(userDeviceTokenDto.Id);
+
+                User user = await new Luser().GetUserById(userDeviceTokenDto.IdUser);
+
+                if (user == null) return StatusCode(404, new { message = "Usuario no encontrado" });
+
+                UserDeviceToken userDeviceToken = new UserDeviceToken(userDeviceTokenDto.Id, userDeviceTokenDto.Token, user, null, null);
 
                 if (userDeviceTokenFound == null)
                 {
+
                     await new LuserDeviceToken().Add(userDeviceToken);
                 }
                 else if (userDeviceTokenFound.Token != userDeviceToken.Token)
                 {
-                    await new LuserDeviceToken().Update(userDeviceTokenFound);
+                    await new LuserDeviceToken().Update(userDeviceToken);
                 }
 
 

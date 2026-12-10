@@ -37,7 +37,7 @@ namespace DAL
                     transaction = await context.Database.BeginTransactionAsync();
                     FormattableString sql = $@"EXEC AddPlantation @id={plantation.Id},@idDevice={plantation.Device.Id},@type={plantation.CropType.Name},
                         @humidityMin={plantation.HumidityMin},@humidityMax={plantation.HumidityMax},@amountPlants={plantation.AmountPlants},
-                        @indoor={plantation.Indoor},@image={(plantation.Image != null ? plantation.Image : DBNull.Value)}";
+                        @indoor={plantation.Indoor},@image={(plantation.Image != null ? plantation.Image : null)}";
 
                     await context.Database.ExecuteSqlAsync(sql);
 
@@ -57,7 +57,7 @@ namespace DAL
                     await transaction.CommitAsync();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     if (transaction != null) await transaction.RollbackAsync();
                     if (urlNewImage.Length > 0) await CloudinaryClient.Instance.DeleteImage(plantation);
@@ -102,9 +102,9 @@ namespace DAL
 
                     transaction = await context.Database.BeginTransactionAsync();
 
-                    FormattableString sql = $@"EXEC AddPlantation @id={plantation.Id},@idDevice={plantation.Device.Id},@type={plantation.CropType.Name},
+                    FormattableString sql = $@"EXEC UpdatePlantation @id={plantation.Id},@idDevice={plantation.Device.Id},@type={plantation.CropType.Name},
                         @humidityMin={plantation.HumidityMin},@humidityMax={plantation.HumidityMax},@amountPlants={plantation.AmountPlants},
-                        @indoor={plantation.Indoor},@image={(plantation.Image != null ? plantation.Image : DBNull.Value)}";
+                        @indoor={plantation.Indoor},@image={(plantation.Image != null ? plantation.Image : null)}";
 
                     await context.Database.ExecuteSqlAsync(sql);
 
@@ -123,7 +123,7 @@ namespace DAL
                     await transaction.CommitAsync();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     await transaction.RollbackAsync();
                     throw new Exception(ex.Message);
@@ -164,7 +164,7 @@ namespace DAL
                     await transaction.CommitAsync();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     if (transaction != null) await transaction.RollbackAsync();
                     throw new Exception(ex.Message);
@@ -185,8 +185,7 @@ namespace DAL
                 try
                 {
 
-                    plantations = await context.Plantations.Where(p => p.Device.Id == idDevice).Include(p => p.CropType).Include(p => p.Device)
-                        .ThenInclude(d => d.UsersDevice).ThenInclude(ud => ud.User).ToListAsync();
+                    plantations = await context.Plantations.Where(p => p.Device.Id == idDevice).Include(p => p.CropType).Include(d => d.Device).ToListAsync();
                 }
                 catch (Exception ex)
                 {

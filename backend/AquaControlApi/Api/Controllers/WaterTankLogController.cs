@@ -13,6 +13,7 @@ namespace Api.Controllers
     public class WaterTankLogController : ControllerBase
     {
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
+        [ValidateModelFilter]
         [HttpPost]
         [Route("api/waterTankLog/")]
         public async Task<ActionResult> Add([FromBody] WaterTankLogDto waterTankLogDto)
@@ -26,7 +27,7 @@ namespace Api.Controllers
 
                 List<Tank> tanks = await new Ltank().GetAllTanksByDevice(idDevice);
 
-                Tank tankFound = tanks.Find(t => t.Id == waterTankLogDto.idTank);
+                Tank tankFound = tanks.Where(t => t.Id == waterTankLogDto.IdTank).FirstOrDefault();
 
                 if (tankFound == null)
                     return StatusCode(404, new { message = "No se encontró el tanque especificado" });
@@ -34,9 +35,8 @@ namespace Api.Controllers
                 if (idDevice != tankFound.Device.Id)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el monitoreo de nivel de agua del tanque" });
 
-                Device device = await new Ldevice().GetDeviceById(tankFound.Device.Id);
 
-                WaterTankLog waterTankLog = new WaterTankLog(waterTankLogDto.id, waterTankLogDto.percentege, tankFound, null, DateTime.Now);
+                WaterTankLog waterTankLog = new WaterTankLog(waterTankLogDto.Id, waterTankLogDto.Percentege, tankFound, null, DateTime.Now);
 
                 await new LwaterTankLog().Add(waterTankLog);
 

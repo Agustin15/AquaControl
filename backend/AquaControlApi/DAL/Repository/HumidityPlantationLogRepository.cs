@@ -28,7 +28,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync(sql);
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
 
@@ -46,16 +46,11 @@ namespace DAL
                 try
                 {
                     FormattableString sql = $@"EXEC HumidityPlantationLogsLastWeek @idPlantation={idPlantation}, @idDevice={idDevice}";
+
                     humidityPlantLogs = await context.HumidityPlantationLogs.FromSql(sql).ToListAsync();
 
-                    foreach (HumidityPlantationLog humidityPlantLog in humidityPlantLogs)
-                    {
-                        humidityPlantLog.WeatherData = humidityPlantLog.WeatherData == null ? null : JsonSerializer.Deserialize<WeatherData>(humidityPlantLog.WeatherData.ToString());
-                        humidityPlantLog.Plantation = context.Plantations.Include(p => p.Device).Where(p => p.Id == humidityPlantLog.Plantation.Id).FirstOrDefault();
-                    }
-
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
 

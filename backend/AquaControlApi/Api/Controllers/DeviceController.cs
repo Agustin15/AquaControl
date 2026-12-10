@@ -22,10 +22,22 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [Route("api/device")]
         [HttpPost]
-        public async Task<IActionResult> AddDevice([FromBody] Device device)
+        public async Task<IActionResult> AddDevice([FromBody] DeviceDto deviceDto)
         {
             try
             {
+                List<UserDevice> usersDevice = new List<UserDevice>();
+
+                foreach (UserDeviceDto userDevice in deviceDto.UsersDevice)
+                {
+                    User user = await new Luser().GetUserById(userDevice.IdUser);
+
+                    if (user == null) return StatusCode(404, new { message = "Usuario no encontrado" });
+
+                    usersDevice.Add(new UserDevice(user, userDevice.Role, DateTime.Now));
+                }
+                Device device = new Device(deviceDto.Id, deviceDto.PlaceName, usersDevice, null);
+
                 await new Ldevice().Add(device);
 
                 return StatusCode(201, true);
@@ -42,7 +54,7 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPut]
         [Route("api/device")]
-        public async Task<IActionResult> UpdateDevice([FromBody] Device device)
+        public async Task<IActionResult> UpdateDevice(string idDevice, [FromBody] DeviceDto deviceDto)
         {
             try
             {
@@ -51,9 +63,14 @@ namespace Api.Controllers
 
                 bool isOperator = User.FindAll(ClaimTypes.Role).ToList().Exists(claimRole => claimRole.Value == "Operador");
 
-                if (isOperator && !device.UsersDevice.Any(ud => ud.User.Id == idUser))
+                List<UserDevice> usersDevice = await new LuserOfDevice().UsersDevice(idDevice);
+
+                if (usersDevice.Count() == 0) return StatusCode(404, new { message = "Usuarios del dispositivo no encontrados" });
+
+                if (isOperator && !usersDevice.Any(ud => ud.User.Id == idUser))
                     return StatusCode(403, new { message = "No tiene accesso a este dipositivo de riego" });
 
+                Device device = new Device(deviceDto.Id, deviceDto.PlaceName, usersDevice, null);
 
                 await new Ldevice().Update(device);
 
@@ -70,16 +87,20 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpDelete]
         [Route("api/device")]
-        public async Task<IActionResult> DeleteDevice(Device device)
+        public async Task<IActionResult> DeleteDevice(string idDevice)
         {
             try
             {
+                Device device = await new Ldevice().GetDeviceById(idDevice);
+
+                if (device == null) throw new Exception("Dispositivo no encontrado");
+
                 await new Ldevice().Delete(device);
                 return Ok(device);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = ex.Message });
+                return StatusCode(404, new { message = ex.Message });
 
             }
         }
@@ -118,22 +139,26 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [Route("api/device/deviceSelected")]
         [HttpPost]
-        public async Task<IActionResult> SelectDevice([FromBody] Device device)
+        public async Task<IActionResult> SelectDevice([FromBody] DeviceDto deviceDto)
         {
             try
             {
 
                 int idUser = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-                if (!device.UsersDevice.Any(ud => ud.User.Id == idUser))
+                List<UserDevice> usersDevice = await new LuserOfDevice().UsersDevice(deviceDto.Id);
+
+                if (usersDevice.Count() == 0) return StatusCode(404, new { message = "Usuarios del dispositivo no encontrados" });
+
+                if (!usersDevice.Any(ud => ud.User.Id == idUser))
                     return StatusCode(403, new { message = "No tiene accesso a este dipositivo de riego" });
 
-                UserDevice userOfDeviceFound = device.UsersDevice.First(ud => ud.User.Id == idUser);
+                UserDevice userOfDeviceFound = usersDevice.First(ud => ud.User.Id == idUser);
 
                 Authentication authentication = new Authentication();
 
-                string jwtAccessTokenSerialized = authentication.GenerateAccessJWTtoken(userOfDeviceFound.User, device.Id, userOfDeviceFound.Role);
-                string jwtRefreshTokenSerialized = authentication.GenerateRefreshJWTtoken(userOfDeviceFound.User, device.Id, userOfDeviceFound.Role);
+                string jwtAccessTokenSerialized = authentication.GenerateAccessJWTtoken(userOfDeviceFound.User, deviceDto.Id, userOfDeviceFound.Role);
+                string jwtRefreshTokenSerialized = authentication.GenerateRefreshJWTtoken(userOfDeviceFound.User, deviceDto.Id, userOfDeviceFound.Role);
 
                 return Ok(new
                 {

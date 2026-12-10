@@ -1,8 +1,8 @@
 ﻿using Entity;
+using Api.Model;
 using Logic;
 using Api.Filters;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -15,7 +15,7 @@ namespace Api.Controllers
         [Authorize(Policy = "HasUser")]
         [ValidateModelFilter]
         [HttpPut("api/userOfAlert/{idAlert}")]
-        public async Task<ActionResult> UpdateAlertStateToSeen([FromBody] AlertUser userOfAlert, int idAlert)
+        public async Task<ActionResult> UpdateAlertStateToSeen([FromBody] AlertUserDto userOfAlertDto, int idAlert)
         {
             try
             {
@@ -25,13 +25,19 @@ namespace Api.Controllers
 
                 Alert alertFound = await new Lalert().GetAlertById(idAlert);
 
-                if (alertFound is null) return StatusCode(404, "Alerta no encontrada");
+                if (alertFound is null) return StatusCode(404, new { message = "Alerta no encontrada" });
 
-                if (userOfAlert.User.Id != idUser || alertFound.Device.Id != idDevice) return StatusCode(403, "No tiene autorizacion para acceder a esta alerta");
+                User user = await new Luser().GetUserById(userOfAlertDto.IdUser);
 
-                await new LuserOfAlert().UpdateAlertUserState(alertFound, userOfAlert);
+                if (user is null) return StatusCode(404, new { message = "Usuario no encontrado" });
 
-                return Ok(userOfAlert);
+                AlertUser alertUser = new AlertUser(userOfAlertDto.Seen, user);
+
+                if (alertUser.User.Id != idUser || alertFound.Device.Id != idDevice) return StatusCode(403, "No tiene autorizacion para acceder a esta alerta");
+
+                await new LuserOfAlert().UpdateAlertUserState(alertFound, alertUser);
+
+                return Ok(alertUser);
 
             }
             catch (Exception ex)

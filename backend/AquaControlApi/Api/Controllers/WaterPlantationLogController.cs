@@ -1,7 +1,7 @@
 ﻿using Entity;
 using Logic;
-using Api.Filters;
 using Api.Model;
+using Api.Filters;
 using CloudinaryDotNet.Actions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,25 +22,31 @@ namespace Api.Controllers
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
         [HttpPost]
         [Route("api/waterPlantationLog")]
-        public async Task<ActionResult> Add([FromBody] WaterPlantationLog waterPlantationLog)
+        public async Task<ActionResult> Add([FromBody] WaterPlantationLogDto waterPlantationLogDto)
         {
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != waterPlantationLog.Plantation.Device.Id || idDevice != waterPlantationLog.Tank.Device.Id)
+                List<Plantation> plantations = await new Lplantation().GetAllPlantationsByDevice(idDevice);
+
+                Plantation plantation = plantations.Where(p => p.Id == waterPlantationLogDto.IdPlantation).FirstOrDefault();
+
+                if (plantation == null) return StatusCode(404, new { message = "Plantation no encontrada" });
+
+                List<Tank> tanks = await new Ltank().GetAllTanksByDevice(idDevice);
+
+                Tank tank = tanks.Where(t => t.Id == waterPlantationLogDto.IdTank).FirstOrDefault();
+
+                if (tank == null) return StatusCode(404, new { message = "Tanque no encontrado" });
+
+                if (idDevice != plantation.IdDevice || idDevice != tank.Device.Id)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el registro de riego" });
 
-                Device device = await new Ldevice().GetDeviceById(waterPlantationLog.Plantation.Device.Id);
-                waterPlantationLog.Plantation.Device = device;
-                waterPlantationLog.Tank.Device = device;
-
-                ModelState.Clear();
-
-                if (TryValidateModel(waterPlantationLog) == false)
-                    return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
-
+                WaterPlantationLog waterPlantationLog = new WaterPlantationLog(0, waterPlantationLogDto.Type, waterPlantationLogDto.State,
+                    waterPlantationLogDto.LevelTankBefore, waterPlantationLogDto.LevelTankAfter, waterPlantationLogDto.HumidityBefore, waterPlantationLogDto.HumidityAfter,
+                    tank, plantation, null, null);
 
                 int idGenerated = await new LwaterPlantationLog().Add(waterPlantationLog);
 
@@ -54,26 +60,32 @@ namespace Api.Controllers
         }
 
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Policy = "HasDevice")]
-        [HttpPut("api/waterPlantationLog")]
-        public async Task<ActionResult> UpdateStateWaterPlantationLog([FromBody] WaterPlantationLog waterPlantationLog)
+        [HttpPut("api/waterPlantationLog/{id}")]
+        public async Task<ActionResult> UpdateStateWaterPlantationLog(int id, [FromBody] WaterPlantationLogDto waterPlantationLogDto)
         {
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != waterPlantationLog.Plantation.Device.Id || idDevice != waterPlantationLog.Tank.Device.Id)
-                    return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea actualizar el registro de riego" });
+                List<Plantation> plantations = await new Lplantation().GetAllPlantationsByDevice(idDevice);
 
-                Device device = await new Ldevice().GetDeviceById(waterPlantationLog.Plantation.Device.Id);
-                waterPlantationLog.Plantation.Device = device;
-                waterPlantationLog.Tank.Device = device;
+                Plantation plantation = plantations.Where(p => p.Id == waterPlantationLogDto.IdPlantation).FirstOrDefault();
 
+                if (plantation == null) return StatusCode(404, new { message = "Plantation no encontrada" });
 
-                ModelState.Clear();
+                List<Tank> tanks = await new Ltank().GetAllTanksByDevice(idDevice);
 
-                if (TryValidateModel(waterPlantationLog) == false)
-                    return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
+                Tank tank = tanks.Where(t => t.Id == waterPlantationLogDto.IdTank).FirstOrDefault();
+
+                if (tank == null) return StatusCode(404, new { message = "Tanque no encontrado" });
+
+                if (idDevice != plantation.IdDevice || idDevice != tank.Device.Id)
+                    return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar el registro de riego" });
+
+                WaterPlantationLog waterPlantationLog = new WaterPlantationLog(id, waterPlantationLogDto.Type, waterPlantationLogDto.State,
+                waterPlantationLogDto.LevelTankBefore, waterPlantationLogDto.LevelTankAfter, waterPlantationLogDto.HumidityBefore, waterPlantationLogDto.HumidityAfter,
+                tank, plantation, null, null);
 
                 await new LwaterPlantationLog().UpdateWaterPlantationLogFinished(waterPlantationLog);
 

@@ -15,5 +15,10 @@ namespace Logic
         {
             return await new CropTypeRepository().GetAllCropsTypes();
         }
+
+        public async Task<CropType> GetCropTypeByName(string name)
+        {
+            return await new CropTypeRepository().GetCropTypeByName(name);
+        }
     }
 }

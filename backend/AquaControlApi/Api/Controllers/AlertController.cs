@@ -1,4 +1,5 @@
 ﻿using Api.Filters;
+using Api.Model;
 using Entity;
 using Logic;
 using Microsoft.AspNetCore.Authorization;
@@ -31,24 +32,28 @@ namespace Api.Controllers
 
 
         [Authorize(AuthenticationSchemes = "Esp32Bearer", Roles = "Administrador,Cliente,Operador,Lector", Policy = ("HasDevice"))]
+        [ValidateModelFilter]
         [HttpPost]
         [Route("api/alert")]
-        public async Task<ActionResult> Add([FromBody] Alert alert)
+        public async Task<ActionResult> Add([FromBody] AlertDto alertDto)
         {
             int idAlertGenerated = 0;
+            Alert alert = null;
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != alert.Device.Id)
+                if (idDevice != alertDto.IdDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego de donde desea enviar la alerta" });
 
+                List<AlertUser> alertUsers = new List<AlertUser>();
 
-                alert.Device = await new Ldevice().GetDeviceById(alert.Device.Id);
-                alert.AlertUsers = new List<AlertUser>();
+                Device device = await new Ldevice().GetDeviceById(alertDto.IdDevice);
 
-                List<UserDevice> usersOfDevice = await new LuserOfDevice().UsersDevice(alert.Device.Id);
+                if (device == null) throw new Exception("Dispositivo no encontrado");
+
+                List<UserDevice> usersOfDevice = await new LuserOfDevice().UsersDevice(alertDto.IdDevice);
 
                 List<UserDeviceToken> usersAndHisMobileTokens = new List<UserDeviceToken>();
                 List<UserDeviceToken> userDevicesTokens = new List<UserDeviceToken>();
@@ -64,17 +69,13 @@ namespace Api.Controllers
                             User = userOfDevice.User,
                             Seen = false,
                         };
-                        alert.AlertUsers.Add(userOfAlert);
+                        alertUsers.Add(userOfAlert);
 
                         userDevicesTokens.ForEach(userDeviceToken => usersAndHisMobileTokens.Add(userDeviceToken));
                     }
                 }
 
-                ModelState.Clear();
-
-                if (TryValidateModel(alert) == false)
-                    return StatusCode(400, new { message = ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage });
-
+                alert = new Alert(alertDto.Id, alertDto.Title, alertDto.Message, alertDto.Type, alertUsers, device, null);
 
                 if (usersAndHisMobileTokens.Count == 0)
                     throw new Exception("No se encontraron tokens de dispositivos de usuarios para enviar notificaciones");

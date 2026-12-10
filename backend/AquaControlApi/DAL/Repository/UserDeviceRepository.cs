@@ -22,7 +22,7 @@ namespace DAL
                 await context.Database.ExecuteSqlAsync($"EXEC AddUserDevice @idUser={userOfDevice.User.Id}, @idDevice={device.Id}, @role={userOfDevice.Role}");
 
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
                 throw ex;
             }
@@ -38,7 +38,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"EXEC AddUserDevice @idUser={userOfDevice.User.Id}, @idDevice={device.Id}, @role={userOfDevice.Role}");
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -55,7 +55,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"EXEC DeleteUserDevice @idUser={userOfDevice.User.Id}, @idDevice={device.Id}");
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -72,7 +72,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"EXEC UpdateUserDevice @idUser={userOfDevice.User.Id}, @idDevice={device.Id}, @role={userOfDevice.Role}");
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -91,7 +91,7 @@ namespace DAL
                     return device.UsersDevice.ToList();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }

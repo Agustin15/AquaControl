@@ -34,7 +34,7 @@ namespace DAL
                     await transaction.CommitAsync();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     if (transaction != null)
                         await transaction.RollbackAsync();
@@ -54,7 +54,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"EXEC UpdateDevice @idDevice={device.Id},@placeName={device.PlaceName}");
                 }
 
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
 
                     throw new Exception(ex.Message);
@@ -69,11 +69,9 @@ namespace DAL
             {
                 try
                 {
-
-
                     await context.Database.ExecuteSqlAsync($"EXEC DeleteDevice @idDevice={device.Id}");
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -91,9 +89,10 @@ namespace DAL
                 try
                 {
 
-                    device = await context.Devices.Where(d => d.Id == idDevice).Include(d => d.UsersDevice).FirstOrDefaultAsync();
+                    device = await context.Devices.Where(d => d.Id == idDevice).Include(d => d.UsersDevice).ThenInclude(ud => ud.User).FirstOrDefaultAsync();
+
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
 
                     throw new Exception(ex.Message);
@@ -114,6 +113,17 @@ namespace DAL
                     devices = await context.Devices.Where(d => d.UsersDevice.Any(ud => ud.IdUser == idUser)).
                         Include(d => d.UsersDevice).ThenInclude(ud => ud.User).ToListAsync();
 
+                    if (devices.Count() != 0)
+                    {
+                        foreach (Device device in devices)
+                        {
+                            foreach (UserDevice userDevice in device.UsersDevice)
+                            {
+                                userDevice.User.Password = null;
+                            }
+
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {

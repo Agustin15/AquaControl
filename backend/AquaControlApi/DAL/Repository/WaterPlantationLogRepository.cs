@@ -30,7 +30,7 @@ namespace DAL
                     return IdGenerated;
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
 
@@ -50,7 +50,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync(sql);
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
 
@@ -69,8 +69,7 @@ namespace DAL
                 try
                 {
                     waterPlantationLog = await context.WaterPlantationLogs.Where(wp => wp.Plantation.Id == idPlantation
-                    && wp.Tank.Id == idTank && wp.Tank.Device.Id == idDevice && wp.DatetimeEnd == DateTime.MinValue).
-                    Include(wp => wp.Tank).ThenInclude(t => t.Device).Include(wp => wp.Plantation).ThenInclude(p => p.Device).FirstOrDefaultAsync();
+                    && wp.Tank.Id == idTank && wp.Tank.Device.Id == idDevice && wp.DatetimeEnd == null).FirstOrDefaultAsync();
 
                 }
 
@@ -93,9 +92,8 @@ namespace DAL
                 try
                 {
 
-                    waterPlantationLog = await context.WaterPlantationLogs.Where(wp => wp.Tank.Id == idTank && wp.Tank.Device.Id == idDevice && wp.DatetimeStart <= waterTankLogDatetime
-                     && wp.LevelTankAfter == levelTank).Include(wp => wp.Tank).ThenInclude(t => t.Device).Include(wp => wp.Plantation).ThenInclude(p => p.Device)
-                       .OrderByDescending(wp => wp.DatetimeStart).FirstOrDefaultAsync();
+                    waterPlantationLog = await context.WaterPlantationLogs.Where(wp => wp.Tank.Id == idTank && wp.Tank.Device.Id == idDevice && wp.DatetimeStart < waterTankLogDatetime
+                     && wp.LevelTankAfter == levelTank).OrderByDescending(wp => wp.DatetimeStart).Include(wp => wp.Plantation).ThenInclude(p => p.CropType).FirstOrDefaultAsync();
 
                 }
                 catch (Exception ex)
@@ -131,7 +129,7 @@ namespace DAL
 
 
         }
-        public async Task<List<WaterPlantationLog>> GetWaterPlantationLogsOffset(int idTank, int idPlant, string idDevice, int offset)
+        public async Task<List<WaterPlantationLog>> GetWaterPlantationLogsOffset(int idTank, int idPlantation, string idDevice, int offset)
         {
 
             List<WaterPlantationLog> waterPlantationLogs = new List<WaterPlantationLog>();
@@ -140,15 +138,9 @@ namespace DAL
             {
                 try
                 {
-                    FormattableString sql = @$"EXEC RecordWaterPlantationOffset @idTank={idTank}, @idPlantation={idPlant}, @idDevice={idDevice}, @offset={offset}";
+                    waterPlantationLogs = await context.WaterPlantationLogs.Where(wp => wp.Plantation.Id == idPlantation && wp.Tank.Id == idTank && wp.Plantation.IdDevice == idDevice).
+                         Include(wp => wp.Plantation).ThenInclude(p => p.CropType).Skip(offset).Take(5).ToListAsync();
 
-                    waterPlantationLogs = await context.WaterPlantationLogs.FromSql(sql).ToListAsync();
-
-                    foreach (var log in waterPlantationLogs)
-                    {
-                        log.Tank = await context.Tanks.Include(t => t.Device).FirstOrDefaultAsync(t => t.Id == log.Tank.Id);
-                        log.Plantation = await context.Plantations.Include(p => p.Device).FirstOrDefaultAsync(p => p.Id == log.Plantation.Id);
-                    }
 
                 }
                 catch (Exception ex)

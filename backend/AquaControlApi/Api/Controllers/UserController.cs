@@ -26,17 +26,12 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPost]
         [Route("api/user/signup")]
-        public async Task<ActionResult> SignUp([FromBody] User user)
+        public async Task<ActionResult> SignUp([FromBody] UserDto userDto)
         {
 
             try
             {
-
-                user.Role = "Cliente";
-
-                if (string.IsNullOrEmpty(user.Password)) throw new Exception("Debe indicar una contraseña");
-
-                if (!ModelState.IsValid) throw new Exception(ModelState.Values.SelectMany(x => x.Errors).ToList().First().ErrorMessage);
+                User user = new User(0, userDto.Username, userDto.Email, userDto.Password, "Cliente", null);
 
                 var result = await new Luser().Signup(user);
 

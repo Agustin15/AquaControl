@@ -1,14 +1,7 @@
 ﻿using Entity;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Data.Common;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DAL
 {
@@ -40,7 +33,7 @@ namespace DAL
                     return idGenerated;
                 }
 
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     if (dbContextTransaction != null)
                         await dbContextTransaction.RollbackAsync();
@@ -62,7 +55,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"EXEC DeleteAlert @idAlert={alert.Id}");
                 }
 
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -101,7 +94,8 @@ namespace DAL
 
                 try
                 {
-                    List<Alert> alerts = await context.Alerts.Where(a => a.Device.Id == idDevice).Include(a => a.Device).Include(a => a.AlertUsers).ToListAsync();
+                    List<Alert> alerts = await context.Alerts.Where(a => a.Device.Id == idDevice).Include(a => a.Device).
+                        Include(a => a.AlertUsers).ThenInclude(au => au.User).ToListAsync();
 
                     amount = alerts.Where(a => a.AlertUsers.Any(au => au.User.Id == idUser)).Count();
 
@@ -124,16 +118,22 @@ namespace DAL
             {
                 try
                 {
-                    alertsOffset = await context.Alerts.FromSql($"EXEC AlertsByUserAndDeviceOffset @offset={offset}, @idDevice={idDevice}, @idUser={idUser}")
-                        .Include(a => a.AlertUsers).ToListAsync();
+                    alertsOffset = await context.Alerts.Where(a => a.Device.Id == idDevice && a.AlertUsers.Any(au => au.User.Id == idUser))
+                        .Include(a => a.AlertUsers).ThenInclude(au => au.User).Skip(offset).Take(10).ToListAsync();
 
-                    foreach (Alert alert in alertsOffset)
+
+                    if (alertsOffset.Count() != 0)
                     {
-                        alert.Device = await context.Devices.Where(d => d.Id == alert.Device.Id).FirstOrDefaultAsync();
-
+                        foreach (Alert alert in alertsOffset)
+                        {
+                            foreach (AlertUser alertUser in alert.AlertUsers)
+                            {
+                                alertUser.User.Password = null;
+                            }
+                        }
                     }
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
 

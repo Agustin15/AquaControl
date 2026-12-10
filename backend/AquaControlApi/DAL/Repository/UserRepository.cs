@@ -23,7 +23,7 @@ namespace DAL
 
                     return idGenerated;
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
 
                     throw new Exception(ex.Message);

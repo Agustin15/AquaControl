@@ -146,35 +146,39 @@ public partial class AquaControlContext : DbContext
             entity.Property(e => e.Percentege).HasColumnName("percentege");
 
 
-            entity.HasOne(d=> d.Plantation).WithMany().HasForeignKey(d => new { d.IdPlantation, d.IdDevice });
+            entity.HasOne(d => d.Plantation).WithMany().HasForeignKey(d => new { d.IdPlantation, d.IdDevice });
 
         });
 
         modelBuilder.Entity<Plantation>(entity =>
         {
-            entity.HasKey(e => new { e.Id, e.IdDevice }).HasName("PK__Plantati__6DA7D58F16BD4A02");
+            entity.HasKey(e => new
+            {
+                e.Id,
+                e.IdDevice
+            }).HasName("PK__Plantati__6DA7D58F16BD4A02");
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.IdDevice)
-                .HasMaxLength(25)
-                .IsUnicode(false)
-                .HasColumnName("idDevice");
+                            .HasMaxLength(25)
+                            .IsUnicode(false)
+                            .HasColumnName("idDevice");
             entity.Property(e => e.AmountPlants).HasColumnName("amountPlants");
             entity.Property(e => e.HumidityMax).HasColumnName("humidityMax");
             entity.Property(e => e.HumidityMin).HasColumnName("humidityMin");
             entity.Property(e => e.Image)
-                .HasMaxLength(100)
-                .IsUnicode(false)
-                .HasColumnName("image");
+                            .HasMaxLength(100)
+                            .IsUnicode(false)
+                            .HasColumnName("image");
             entity.Property(e => e.Indoor).HasColumnName("indoor");
-            entity.Property(e => e.Name)
-                .HasMaxLength(30)
-                .IsUnicode(false)
-                .HasColumnName("type");
+            entity.Property(e => e.CropName)
+                            .HasMaxLength(30)
+                            .IsUnicode(false)
+                            .HasColumnName("type");
 
             entity.HasOne(d => d.Device).WithMany().HasForeignKey(d => d.IdDevice);
 
-            entity.HasOne(d => d.CropType).WithMany().HasForeignKey(d => d.Name);
+            entity.HasOne(d => d.CropType).WithMany().HasForeignKey(d => d.CropName);
         });
 
         modelBuilder.Entity<Tank>(entity =>
@@ -234,10 +238,14 @@ public partial class AquaControlContext : DbContext
 
             entity.HasIndex(e => e.Token, "UQ__UserDevi__CA90DA7AAA104468").IsUnique();
 
-            entity.Property(e => e.IdUser)
+            entity.Property(e => e.Id)
                 .HasMaxLength(16)
                 .IsUnicode(false)
                 .HasColumnName("idUserDevice");
+
+            entity.Property(e => e.IdUser)
+                .HasColumnName("idUser");
+
             entity.Property(e => e.Created)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")

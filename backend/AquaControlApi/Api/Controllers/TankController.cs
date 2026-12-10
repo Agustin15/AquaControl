@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Api.Model;
 
 namespace Api.Controllers
 {
@@ -20,20 +21,25 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPost]
         [Route("api/tank")]
-        public async Task<ActionResult> Add([FromBody] Tank tank)
+        public async Task<ActionResult> Add([FromBody] TankDto tankDto)
         {
             try
             {
+
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != tank.Device.Id)
+                if (idDevice != tankDto.IdDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea agregar un nuevo registro de este tanque" });
 
                 List<Tank> tanksOfDevice = await new Ltank().GetAllTanksByDevice(idDevice);
+                Device device = await new Ldevice().GetDeviceById(tankDto.IdDevice);
+
+                if (device == null) return StatusCode(404, new { message = "Dispositivo no encontrado" });
+
+                Tank tank = new Tank(0, tankDto.Height, device);
 
                 if (tanksOfDevice.Count == 0) tank.Id = 1;
                 else tank.Id = tanksOfDevice.Count + 1;
-
 
                 await new Ltank().Add(tank);
 
@@ -49,15 +55,21 @@ namespace Api.Controllers
         [ValidateModelFilter]
         [HttpPut]
         [Route("api/tank")]
-        public async Task<ActionResult> Update([FromBody] Tank tank)
+        public async Task<ActionResult> Update([FromBody] TankDto tankDto)
         {
             try
             {
 
                 string idDevice = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != tank.Device.Id)
+                if (idDevice != tankDto.IdDevice)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea actualizar el registro de este tanque" });
+
+                Device device = await new Ldevice().GetDeviceById(tankDto.IdDevice);
+
+                if (device == null) return StatusCode(404, new { message = "Dispositivo no encontrado" });
+
+                Tank tank = new Tank(tankDto.Id, tankDto.Height, device);
 
                 await new Ltank().Update(tank);
 
@@ -72,16 +84,22 @@ namespace Api.Controllers
         [Authorize(AuthenticationSchemes = "Bearer", Roles = ("Administrador,Operador"), Policy = "HasDevice")]
         [ValidateModelFilter]
         [HttpDelete]
-        [Route("api/tank")]
-        public async Task<ActionResult> Delete(Tank tank)
+        [Route("api/tank/{idDevice}/{idTank}")]
+        public async Task<ActionResult> Delete(string idDevice, int idTank)
         {
             try
             {
 
-                string idDevice = User.FindFirst("IdDevice").Value;
+                string idDeviceToken = User.FindFirst("IdDevice").Value;
 
-                if (idDevice != tank.Device.Id)
+                if (idDevice != idDeviceToken)
                     return StatusCode(403, new { message = "No tiene acceso al dispositivo de riego donde desea eliminar el registro de este tanque" });
+
+                List<Tank> tanks = await new Ltank().GetAllTanksByDevice(idDevice);
+
+                Tank tank = tanks.Where(t => t.Id == idTank).FirstOrDefault();
+
+                if (tank == null) throw new Exception("Tanque no encontrado");
 
                 await new Ltank().Delete(tank);
 

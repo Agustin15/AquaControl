@@ -11,18 +11,10 @@ public partial class HumidityPlantationLog
 
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Debe indicar el porcentaje de humedad de la planta")]
-    [Range(0, 100, ErrorMessage = "Porcentaje de humedad debe estar entre 0 y 100")]
     public int Percentege { get; set; }
 
-    public DateTime DatetimeLog { get; set; }
-
-    [NotMapped]
-    [Required(ErrorMessage = "Debe indicar informacion del clima")]
-    public WeatherData WeatherData { get; set; }
-
-
-    [Required(ErrorMessage = "Debe indicar la plantacion a la que pertenece el registro de humedad")]
+    public DateTime? DatetimeLog { get; set; }
+    public string WeatherData { get; set; }
     public virtual Plantation Plantation { get; set; }
 
     public int IdPlantation { get; set; }
@@ -30,9 +22,9 @@ public partial class HumidityPlantationLog
 
     public HumidityPlantationLog() { }
 
-    public HumidityPlantationLog(int id, int percentege, Plantation plantation, WeatherData weatherData, DateTime datetimeLog)
+    public HumidityPlantationLog(int id, int percentege, Plantation plantation, string weatherData, DateTime? datetimeLog)
     {
-        Id = id;
+        Id= id;
         Percentege = percentege;
         Plantation = plantation;
         WeatherData = weatherData;

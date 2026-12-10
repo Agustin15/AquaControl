@@ -24,7 +24,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"AddUserDeviceToken @idUserDevice={userDeviceToken.Id}, @idUser={userDeviceToken.User.Id}, @token={userDeviceToken.Token}");
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }
@@ -42,7 +42,7 @@ namespace DAL
                     await context.Database.ExecuteSqlAsync($"UpdateUserDeviceToken @idUserDevice={userDeviceToken.Id},@token={userDeviceToken.Token}");
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
                 }

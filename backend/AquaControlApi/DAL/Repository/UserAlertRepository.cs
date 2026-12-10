@@ -20,7 +20,7 @@ namespace DAL
                 await context.Database.ExecuteSqlAsync($"EXEC AddUserOfAlert @idAlert={alert.Id},@idUser={userOfAlert.User.Id},@seen={userOfAlert.Seen}");
 
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
 
                 throw ex;
@@ -40,7 +40,7 @@ namespace DAL
                 }
 
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
                 throw new Exception(ex.Message);
 

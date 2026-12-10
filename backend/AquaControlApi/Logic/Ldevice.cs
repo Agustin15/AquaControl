@@ -43,7 +43,8 @@ namespace Logic
 
         public async Task<Device> GetDeviceById(string idDevice)
         {
-            return await new DeviceRepository().GetDeviceById(idDevice);
+            Device device = await new DeviceRepository().GetDeviceById(idDevice);
+            return device;
         }
 
     }

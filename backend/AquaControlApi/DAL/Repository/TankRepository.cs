@@ -42,7 +42,7 @@ namespace DAL
                     await transaction.CommitAsync();
 
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
                     if (transaction != null)
                         await transaction.RollbackAsync();
@@ -60,6 +60,7 @@ namespace DAL
 
                 try
                 {
+
                     transaction = await context.Database.BeginTransactionAsync();
 
                     await context.Database.ExecuteSqlAsync($"UpdateTank @id={tank.Id},@idDevice={tank.Device.Id},@height={tank.Height}");
@@ -120,8 +121,7 @@ namespace DAL
 
                 try
                 {
-                    tanks = await context.Tanks.Where(t => t.Device.Id == idDevice).Include(t => t.Device).ThenInclude(d => d.UsersDevice).ToListAsync();
-
+                    tanks = await context.Tanks.Where(t => t.Device.Id == idDevice).Include(d => d.Device).ToListAsync();
                 }
                 catch (Exception ex)
                 {
