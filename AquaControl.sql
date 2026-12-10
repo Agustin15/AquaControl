@@ -102,8 +102,6 @@ idUser INT NOT NULL FOREIGN KEY (idUser) REFERENCES Users(id) ON DELETE CASCADE,
 created DATETIME NOT NULL DEFAULT GETDATE(),
 lastModified DATETIME
 )
-
-
 GO
 
 CREATE TABLE Alerts(
@@ -608,6 +606,24 @@ END
 
 GO
 
+
+CREATE OR ALTER PROCEDURE WaterTankLogsLastWeek @idTank INT,@idDevice VARCHAR(25)AS
+BEGIN
+
+DECLARE @dateStartWeek DATETIME 
+DECLARE @dateEndWeek DATETIME 
+
+select @dateStartWeek= DATEADD (weekday,-(DATEPART(WEEKDAY,GETDATE())-1), GETDATE())
+select @dateEndWeek= DATEADD (weekday,7-DATEPART(WEEKDAY,GETDATE()), GETDATE())
+
+select * from WaterTankLogs where idTank=@idTank and idDevice=@idDevice and 
+CAST(datetimeLog AS DATE)>=CAST(@dateStartWeek AS DATE) and CAST(datetimeLog AS DATE)<=CAST(@dateEndWeek AS DATE)
+
+END
+
+GO
+
+
 ------------------------------------------------------------HumidityPlantLogs-------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddHumidityPlantationLog @percentege INT,@weatherData NVARCHAR(300),@idPlantation INT,@idDevice VARCHAR(25) AS
@@ -703,16 +719,6 @@ END
 
 GO
 
-CREATE OR ALTER PROCEDURE RecordWaterPlantationOffset @idTank INT,@idPlantation INT,@idDevice VARCHAR(25),@offset INT AS
-BEGIN
-
-select * from WaterPlantationLogs where datetimeEnd is not null and idTank=@idTank and idPlantation=@idPlantation and idDevice=@idDevice 
-ORDER BY datetimeStart OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY
-END
-
-GO
-
-
 --------------------------------------------------------------Alerts-------------------------------------------------------------------
 
 CREATE OR ALTER PROCEDURE AddAlert @title VARCHAR(50), @message VARCHAR(60),@type VARCHAR(11),@idDevice VARCHAR(25) AS 
@@ -807,14 +813,7 @@ END
 
 
 GO
-CREATE OR ALTER PROCEDURE AlertsByUserAndDeviceOffset @offset INT,@idDevice VARCHAR(25),@idUser INT AS 
-BEGIN
 
-select A.* from Alerts_Users AU INNER JOIN Alerts A ON A.id=AU.idAlert 
-where AU.idUser=@idUser and A.idDevice=@idDevice ORDER BY datetimeAlert DESC OFFSET @offset ROWS FETCH NEXT 5 ROWS ONLY;
-   
-END
-GO
 
 ------------------------------------------------------UserDevicesTokens------------------------------------------------------------------------------------------
 
@@ -827,9 +826,9 @@ BEGIN
         RETURN
     END
 
-    IF EXISTS (SELECT * FROM UserDevicesTokens where token=@token)
+	  IF EXISTS (SELECT * FROM UserDevicesTokens where idUserDevice=@idUserDevice)
     BEGIN
-        RAISERROR('Token ya existente',16,1)
+        RAISERROR('Numero de dispositivo movil ya existente',16,1)
         RETURN
     END
 
@@ -856,13 +855,6 @@ BEGIN
         RAISERROR('No se encontro el token de dispositivo movil',16,1)
         RETURN
     END
-
-    IF EXISTS (SELECT * FROM UserDevicesTokens where token=@token and idUserDevice!=@idUserDevice)
-    BEGIN
-        RAISERROR('Token ya existente',16,1)
-        RETURN
-    END
-
 
 BEGIN TRY
 
@@ -1367,6 +1359,13 @@ CREATE OR ALTER TRIGGER ValidAddUserDeviceToken ON UserDevicesTokens INSTEAD OF 
 AS
 BEGIN
 
+    IF EXISTS (SELECT * FROM UserDevicesTokens where token=(select token from UserDevicesTokens))
+    BEGIN
+        RAISERROR('Token ya existente',16,1)
+        RETURN
+    END
+
+
     INSERT INTO UserDevicesTokens(idUserDevice,token,idUser) SELECT idUserDevice,token,idUser FROM inserted
 
     IF (@@ERROR <> 0)
@@ -1381,6 +1380,11 @@ GO
 CREATE OR ALTER TRIGGER ValidUpdateDeviceToken ON UserDevicesTokens INSTEAD OF UPDATE
 AS
 BEGIN
+    IF EXISTS (SELECT * FROM UserDevicesTokens where token=(select token from UserDevicesTokens) and idUserDevice!=(select idUserDevice from UserDevicesTokens))
+    BEGIN
+        RAISERROR('Token ya existente',16,1)
+        RETURN
+    END
 
     UPDATE UserDevicesTokens set token=(select token from inserted),lastModified=GETDATE() where idUserDevice=(select idUserDevice from deleted)
 
