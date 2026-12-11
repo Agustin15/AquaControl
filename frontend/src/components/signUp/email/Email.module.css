@@ -18,6 +18,7 @@
     font-size: 16px;
     padding-left: 2rem;
 }
+
 .columnEmailInput input::placeholder {
     font-size: 13px;
 }
@@ -47,6 +48,7 @@
     height: 2rem;
     border-radius: 5px;
 }
+
 .columnEmailInput .msjError img {
     width: 18px;
     height: 18px;
@@ -63,4 +65,104 @@
     padding: 0.3rem;
     border-radius: 5px;
     font-size: 12px;
+}
+
+
+@media (width<=700px) {
+
+    .columnEmailInput {
+        gap: 0.5rem;
+        width: 85%;
+        height: auto;
+    }
+
+    .columnEmailInput input {
+        width: 90%;
+        height: 3rem;
+        outline: none;
+        font-size: 15px;
+        padding-left: 2rem;
+    }
+
+    .columnEmailInput input::placeholder {
+        font-size: 13px;
+    }
+
+    .columnEmailInput label {
+        width: 98%;
+        font-size: 13px;
+    }
+
+    .columnEmailInput .msjError {
+        width: 100%;
+        height: 2rem;
+        border-radius: 5px;
+    }
+
+    .columnEmailInput .msjError img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .columnEmailInput .msjError p {
+        gap: 0.3rem;
+        width: auto;
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 11px;
+    }
+
+
+}
+
+@media (width>=750px) {
+
+    .columnEmailInput {
+        gap: 0.5rem;
+        width: 85%;
+        height: auto;
+    }
+
+    .columnEmailInput input {
+        width: 90%;
+        height: 4rem;
+        outline: none;
+        font-size: 15px;
+        padding-left: 3rem;
+    }
+
+    .columnEmailInput input::placeholder {
+        font-size: 20px;
+    }
+
+    .columnEmailInput input {
+        background-size: 30px;
+        background-position-x: 10px;
+        background-position-y: 16px;
+
+    }
+
+    .columnEmailInput label {
+        width: 95%;
+        font-size: 20px;
+    }
+
+    .columnEmailInput .msjError {
+        width: 95%;
+        height: 2rem;
+    }
+
+    .columnEmailInput .msjError img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .columnEmailInput .msjError p {
+        gap: 0.3rem;
+        width: auto;
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 19px;
+    }
+
 }

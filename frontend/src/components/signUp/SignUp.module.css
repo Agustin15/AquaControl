@@ -43,7 +43,7 @@
 }
 
 .containSignUp form .columnInput,
-.containSignUp .columnInputPassword {
+.containSignUp form .columnInputPassword {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -77,7 +77,7 @@
     font-size: 15px;
 }
 
-.containSignUp form .columnInput input[type="text"] {
+.containSignUp form .columnInput input {
     background-image: url("../../assets/img/user.png");
     background-size: 21px;
     background-position-x: 7px;
@@ -93,6 +93,12 @@
     background-repeat: no-repeat;
 }
 
+
+.containSignUp form .columnInput .inputError,
+.containSignUp form .columnInputPassword .inputError {
+    border: 3px solid rgb(226, 79, 79);
+}
+
 .containSignUp form .viewPassword {
     width: 23px;
     height: 23px;
@@ -101,9 +107,6 @@
     top: 2.7rem;
 }
 
-.containSignUp form .inputError {
-    border: 3px solid rgb(226, 79, 79);
-}
 
 .containSignUp form .msjError {
     display: flex;
@@ -186,4 +189,216 @@
 .alreadyHaveAccount a:hover {
     text-decoration: underline;
     color: white;
+}
+
+@media (width<=700px) {
+
+    .containSignUp .title {
+        gap: 0.5rem;
+        font-size: 14px;
+    }
+
+    .containSignUp .title img {
+        width: 65px;
+        height: 65px;
+        margin-top: 0.5rem;
+    }
+
+    .containSignUp form {
+        width: 100%;
+        height: auto;
+        gap: 1.4rem;
+    }
+
+    .containSignUp form h4 {
+        font-size: 15px;
+    }
+
+    .containSignUp form .columnInput,
+    .containSignUp form .columnInputPassword {
+        gap: 0.5rem;
+        width: 85%;
+        height: auto;
+        position: relative;
+    }
+
+    .containSignUp form .columnInput input,
+    .containSignUp form .columnInputPassword input {
+        width: 90%;
+        height: 3rem;
+        font-size: 16px;
+        padding-left: 2rem;
+    }
+
+
+    .containSignUp form .columnInput input::placeholder,
+    .containSignUp form .columnInputPassword input::placeholder {
+        font-size: 13px;
+    }
+
+    .containSignUp form .columnInput label,
+    .containSignUp form .columnInputPassword label {
+        width: 98%;
+        font-size: 13px;
+    }
+
+    .containSignUp form .viewPassword {
+        width: 23px;
+        height: 23px;
+        position: absolute;
+        right: 0.5rem;
+        top: 2.7rem;
+    }
+
+    .containSignUp form .msjError {
+        width: 100%;
+        height: 2rem;
+    }
+
+    .containSignUp form .msjError img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .containSignUp form .msjError p {
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 11px;
+    }
+
+    .containSignUp form button {
+        width: 17rem;
+        height: 2.3rem;
+    }
+
+    .containSignUp form button:hover {
+        background: rgb(46, 46, 46);
+    }
+
+    .validationPassword {
+        width: 97%;
+        list-style: none;
+        font-size: 12px;
+        gap: 1rem;
+    }
+
+
+    .validationPassword img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .alreadyHaveAccount {
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+}
+
+
+@media (width>=750px) {
+
+    .containSignUp .title {
+        gap: 0.5rem;
+        font-size: 21px;
+    }
+
+    .containSignUp .title img {
+        width: 90px;
+        height: 90px;
+        margin-top: 0.5rem;
+    }
+
+    .containSignUp form {
+        width: 100%;
+        height: auto;
+        gap: 1.4rem;
+    }
+
+    .containSignUp form h4 {
+        font-size: 21px;
+    }
+
+    .containSignUp form .columnInput,
+    .containSignUp .columnInputPassword {
+        gap: 0.5rem;
+        width: 85%;
+        height: auto;
+        position: relative;
+    }
+
+    .containSignUp form .columnInput input,
+    .containSignUp form .columnInputPassword input {
+        width: 90%;
+        height: 4rem;
+        font-size: 20px;
+        padding-left: 3rem;
+    }
+
+    .containSignUp form .columnInput input::placeholder,
+    .containSignUp form .columnInputPassword input::placeholder {
+        font-size: 20px;
+    }
+
+
+    .containSignUp form .columnInput input,
+    .containSignUp form .columnInputPassword input {
+        background-size: 33px;
+    }
+
+    .containSignUp form .columnInput label,
+    .containSignUp form .columnInputPassword label {
+        width: 95%;
+        font-size: 20px;
+    }
+
+    .containSignUp form .viewPassword {
+        width: 29px;
+        height: 29px;
+        position: absolute;
+        right: 1rem;
+        top: 3rem;
+    }
+
+
+    .containSignUp form .msjError {
+        width: 95%;
+        height: 2rem;
+    }
+
+    .containSignUp form .msjError img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .containSignUp form .msjError p {
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 18px;
+    }
+
+    .containSignUp form button {
+        width: 75%;
+        height: 3.2rem;
+        font-size: 19px;
+    }
+
+    .validationPassword {
+        width: 97%;
+        list-style: none;
+        font-size: 18px;
+        gap: 1rem;
+    }
+
+
+    .validationPassword img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .alreadyHaveAccount {
+        font-size: 20px;
+        font-weight: bold;
+    }
+
 }

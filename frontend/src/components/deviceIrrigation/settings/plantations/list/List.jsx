@@ -17,7 +17,7 @@ export const List = () => {
     setSettingSensor,
   } = usePlantation();
   const { setValuesForm } = useFormPlantation();
-  const { deviceConnection } = useMqtt();
+  const { deviceStateConnection } = useMqtt();
 
   return (
     <ul className={styles.plantations}>
@@ -40,7 +40,7 @@ export const List = () => {
             <div className={styles.options}>
               <button
                 onClick={() => {
-                  if (deviceConnection != "online")
+                  if (deviceStateConnection != "online")
                     return alertWarning(
                       "No se puede comunicar con un equipo de riego el cual no esta conectado al servidor",
                     );

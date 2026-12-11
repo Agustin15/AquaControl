@@ -20,12 +20,12 @@
 
 .containLogin .title {
     gap: 0.5rem;
-    font-size: 17px;
+    font-size: 15px;
 }
 
 .containLogin .title img {
-    width: 66px;
-    height: 66px;
+    width: 69px;
+    height: 69px;
 }
 
 .containLogin form {
@@ -39,10 +39,11 @@
 }
 
 .containLogin form h4 {
-    font-size: 18px;
+    font-size: 16px;
 }
 
-.containLogin form .columnInput {
+.containLogin form .columnInput,
+.containLogin form .columnInputPassword {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -53,7 +54,8 @@
     position: relative;
 }
 
-.containLogin form .columnInput input {
+.containLogin form .columnInput input,
+.containLogin form .columnInputPassword input {
     width: 95%;
     height: 3rem;
     border: none;
@@ -64,16 +66,17 @@
     padding-left: 2rem;
 }
 
-.containLogin form .columnInput input::placeholder {
+.containLogin form .columnInput input::placeholder,
+.containLogin form .columnInputPassword input::placeholder {
     font-size: 13px;
 }
 
-.containLogin form .columnInput label {
+.containLogin form label {
     width: 98%;
     font-size: 15px;
 }
 
-.containLogin form .columnInput input[type="text"] {
+.containLogin form .columnInput input {
     background-image: url("../../assets/img/user.png");
     background-size: 21px;
     background-position-x: 7px;
@@ -81,7 +84,7 @@
     background-repeat: no-repeat;
 }
 
-.containLogin form .columnInput input[type="password"] {
+.containLogin form .columnInputPassword input {
     background-image: url("../../assets/img/lock.png");
     background-size: 21px;
     background-position-x: 7px;
@@ -98,11 +101,12 @@
 }
 
 
-.containLogin form .columnInput .inputError {
+.containLogin form .columnInput .inputError,
+.containLogin form .columnInputPassword .inputError {
     border: 3px solid rgb(226, 79, 79);
 }
 
-.containLogin form .columnInput .msjError {
+.containLogin form .msjError {
     display: flex;
     justify-content: start;
     align-items: center;
@@ -111,12 +115,12 @@
     border-radius: 5px;
 }
 
-.containLogin form .columnInput .msjError img {
+.containLogin form .msjError img {
     width: 18px;
     height: 18px;
 }
 
-.containLogin form .columnInput .msjError p {
+.containLogin form .msjError p {
     display: flex;
     justify-content: start;
     align-items: center;
@@ -145,6 +149,7 @@
 
 .alreadyHaveAccount {
     font-size: 14px;
+    font-weight: bold;
 }
 
 .alreadyHaveAccount a {
@@ -155,4 +160,175 @@
 .alreadyHaveAccount a:hover {
     text-decoration: underline;
     color: white;
+}
+
+@media (width<=700px) {
+    .containLogin .title {
+        gap: 0.5rem;
+        font-size: 14px;
+        margin-top: 0.5rem;
+    }
+
+    .containLogin .title img {
+        width: 75px;
+        height: 75px;
+    }
+
+    .containLogin form {
+        gap: 1.5rem;
+    }
+
+    .containLogin form h4 {
+        font-size: 15px;
+    }
+
+    .containLogin form .columnInput,
+    .containLogin form .columnInputPassword {
+        gap: 0.5rem;
+        width: 80%;
+        padding: 0 1rem 0 1rem;
+        height: auto;
+        position: relative;
+    }
+
+    .containLogin form label {
+        font-size: 13px;
+        width: 103%;
+    }
+
+    .containLogin form .columnInput input,
+    .containLogin form .columnInputPassword input {
+        width: 95%;
+        height: 3rem;
+        font-size: 15px;
+        padding-left: 2rem;
+    }
+
+    .containLogin form .columnInput input,
+    .containLogin form .columnInputPassword input {
+        background-position-x: 7px;
+        background-position-y: 14px;
+    }
+
+    .containLogin form .viewPassword {
+        width: 22px;
+        height: 22px;
+        position: absolute;
+        right: 1rem;
+        top: 2.6rem;
+    }
+
+
+    .containLogin form .msjError {
+        width: 105%;
+        height: 2rem;
+        border-radius: 5px;
+    }
+
+    .containLogin form .msjError img {
+        width: 16px;
+        height: 16px;
+    }
+
+    .containLogin form .msjError p {
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 11px;
+    }
+
+    .containLogin form button {
+        width: 18rem;
+        height: 2.4rem;
+        background: rgb(53, 53, 53);
+    }
+
+    .alreadyHaveAccount {
+        font-size: 12px;
+    }
+
+}
+
+@media (width>=750px) {
+
+    .containLogin .title {
+        gap: 0.5rem;
+        font-size: 21px;
+        margin-top: 0.5rem;
+    }
+
+    .containLogin .title img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .containLogin form {
+        gap: 1.5rem;
+    }
+
+    .containLogin form h4 {
+        font-size: 23px;
+    }
+
+    .containLogin form label {
+        font-size: 19px;
+        width: 100%;
+    }
+
+    .containLogin form .columnInput input,
+    .containLogin form .columnInputPassword input {
+        width: 95%;
+        height: 4rem;
+        font-size: 21px;
+        padding-left: 3rem;
+    }
+
+
+    .containLogin form .columnInput input::placeholder,
+    .containLogin form .columnInputPassword input::placeholder {
+        font-size: 20px;
+    }
+
+    .containLogin form .columnInput input,
+    .containLogin form .columnInputPassword input {
+        background-size: 28px;
+        background-position-x: 7px;
+        background-position-y: 18px;
+    }
+
+    .containLogin form .viewPassword {
+        width: 29px;
+        height: 29px;
+        position: absolute;
+        right: 1.8rem;
+        top: 3rem;
+    }
+
+
+    .containLogin form .msjError {
+        width: 100%;
+        height: 2rem;
+        border-radius: 5px;
+    }
+
+    .containLogin form .msjError img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .containLogin form .msjError p {
+        padding: 0.4rem 0.5rem 0.4rem 0.5rem;
+        border-radius: 5px;
+        font-size: 18px;
+    }
+
+    .containLogin form button {
+        width: 65%;
+        height: 3.4rem;
+        font-size: 20px;
+        background: rgb(53, 53, 53);
+    }
+
+    .alreadyHaveAccount {
+        font-size: 19px;
+    }
 }

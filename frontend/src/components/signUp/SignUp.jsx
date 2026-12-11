@@ -4,9 +4,9 @@ import iconShowedPassword from "../../assets/img/showedPassword.png";
 import iconHiddedPassword from "../../assets/img/hiddedPassword.png";
 import iconWarningInput from "../../assets/img/warningInput.png";
 import { ValidationPassword } from "./ValidationPassword";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useSignUp } from "../../contexts/SignUpContext.jsx";
+import { useState } from "react";
 import { Email } from "./email/Email.jsx";
 
 export const SignUp = () => {
@@ -91,7 +91,8 @@ export const SignUp = () => {
         </button>
       </form>
       <p className={styles.alreadyHaveAccount}>
-        ¿Ya tiene una cuenta? <a href="/login">Inicie sesion</a>
+        ¿Ya tiene una cuenta?{" "}
+        <a onClick={() => navigate("/login")}>Inicie sesion</a>
       </p>
     </div>
   );

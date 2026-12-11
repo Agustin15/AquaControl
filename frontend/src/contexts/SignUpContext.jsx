@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { alertError } from "../components/alertSwal/alertSwal.js";
 import { saveInfo, saveAuthToken } from "../securityStorage.js";
 import { useAuth } from "./AuthContext.jsx";
+import { ScreenOrientation } from "@capacitor/screen-orientation";
 const localhostBackend = import.meta.env.VITE_BACKEND_LOCALHOST;
 
 const SignUpContext = createContext();
@@ -104,11 +105,12 @@ export const SignUpProvider = ({ children }) => {
         await saveAuthToken("refreshToken", result.refreshToken);
         await saveInfo("userLogued", result.user);
         setUserAuth(result.user);
+
+        await ScreenOrientation.lock({ orientation: "landscape" });
         navigate("/devices");
       }
     } catch (error) {
-      const errorMessage =
-        error?.message || "No se pudo completar el registro";
+      const errorMessage = error?.message || "No se pudo completar el registro";
       alertError("Ups, algo salio mal al registarse", errorMessage);
     } finally {
       setLoading(false);

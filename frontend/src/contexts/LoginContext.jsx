@@ -2,6 +2,8 @@ import { createContext, useContext, useState } from "react";
 import { alertError } from "../components/alertSwal/alertSwal.js";
 import { saveAuthToken, saveInfo } from "../securityStorage.js";
 import { useAuth } from "./AuthContext.jsx";
+import { ScreenOrientation } from "@capacitor/screen-orientation";
+
 const localhostBackend = import.meta.env.VITE_BACKEND_LOCALHOST;
 
 const LoginContext = createContext();
@@ -54,9 +56,11 @@ export const LoginProvider = ({ children }) => {
       if (result) {
         await saveAuthToken("accessToken", result.accessToken);
         await saveAuthToken("refreshToken", result.refreshToken);
-
         await saveInfo("userLogued", result.user);
         setUserAuth(result.user);
+
+        await ScreenOrientation.lock({ orientation: "landscape" });
+        
         navigate("/devices");
       }
     } catch (error) {

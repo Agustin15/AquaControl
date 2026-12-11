@@ -3,14 +3,23 @@ import iconLogo from "../../assets/img/logo.png";
 import iconWarningInput from "../../assets/img/warningInput.png";
 import iconShowedPassword from "../../assets/img/showedPassword.png";
 import iconHiddedPassword from "../../assets/img/hiddedPassword.png";
+import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { useNavigate } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLogin } from "../../contexts/LoginContext";
-;
+
 export const Login = () => {
   const { handleSubmit, setValues, values, errors, loading } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
   let navigate = useNavigate();
+
+  useEffect(() => {
+    orientation();
+  }, []);
+
+  const orientation = async () => {
+    await ScreenOrientation.unlock();
+  };
 
   return (
     <div className={styles.containLogin}>
@@ -43,7 +52,7 @@ export const Login = () => {
           )}
         </div>
 
-        <div className={styles.columnInput}>
+        <div className={styles.columnInputPassword}>
           <label>Contraseña</label>
           <input
             className={errors.password.length > 0 ? styles.inputError : ""}
@@ -75,7 +84,8 @@ export const Login = () => {
         </button>
       </form>
       <p className={styles.alreadyHaveAccount}>
-        ¿No posee una cuenta? <a href="/signup">Registrese</a>
+        ¿No posee una cuenta?{" "}
+        <a onClick={() => navigate("/signup")}>Registrese</a>
       </p>
     </div>
   );
